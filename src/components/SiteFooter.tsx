@@ -269,7 +269,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onDarkActiveChange }) =>
               </div>
               <div>
                 <p className="font-heading text-2xl font-bold tracking-tight text-white">
-                  E26 Media<span className="text-green-500">.</span>
+                  E26<span className="text-green-500">.</span>
                 </p>
                 <p className="font-mono text-[11px] uppercase tracking-widest text-zinc-400">
                   Private Limited
@@ -282,7 +282,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onDarkActiveChange }) =>
             </p>
 
             {/* Quick Project Ping */}
-            <div className="rounded-2xl border border-zinc-900 bg-zinc-950/90 p-5">
+            <div className="rounded-2xl border border-zinc-700/80 bg-zinc-900/80 p-5">
               {sent ? (
                 <div className="flex items-center justify-between gap-3 py-2 text-sm text-green-400">
                   <span className="inline-flex items-center gap-2 font-medium">
@@ -303,7 +303,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onDarkActiveChange }) =>
                 </div>
               ) : (
                 <form onSubmit={handleQuickSubmit} className="space-y-3">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-zinc-200">
                     Quick Callback / Quote Ping
                   </p>
                   <input
@@ -312,7 +312,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onDarkActiveChange }) =>
                     value={quickEmail}
                     onChange={(e) => setQuickEmail(e.target.value)}
                     placeholder="your@email.com"
-                    className="w-full rounded-xl border border-zinc-800 bg-black px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:border-green-500 focus:outline-none"
+                    className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder-zinc-400 focus:border-green-500 focus:outline-none"
                   />
                   <div className="flex gap-2">
                     <input
@@ -320,7 +320,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onDarkActiveChange }) =>
                       value={quickNote}
                       onChange={(e) => setQuickNote(e.target.value)}
                       placeholder="Website, ERP, App, or AI..."
-                      className="w-full rounded-xl border border-zinc-800 bg-black px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:border-green-500 focus:outline-none"
+                      className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder-zinc-400 focus:border-green-500 focus:outline-none"
                     />
                     <button
                       type="submit"
@@ -427,23 +427,12 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onDarkActiveChange }) =>
             </div>
           </div>
 
-          {/* Column 5: Live Hub Clocks (India & UAE) */}
-          <div className="flex shrink-0 items-start gap-6 sm:gap-7 md:col-span-2 lg:col-span-1 lg:justify-end">
-            {CLOCK_ZONES.map((zone) => (
-              <AnalogTimezoneClock
-                key={zone.timeZone}
-                label={zone.label}
-                timeZone={zone.timeZone}
-                now={now}
-              />
-            ))}
-          </div>
         </div>
 
         {/* Oversized Subtle Brand Wordmark */}
         <div className="select-none overflow-hidden border-t border-zinc-900/90 pt-8 text-center">
           <p className="font-heading text-[clamp(3.2rem,13vw,11rem)] font-bold leading-[0.88] tracking-tighter text-zinc-900">
-            E26 MEDIA<span className="text-green-950">.</span>
+            E26<span className="text-green-950">.</span>
           </p>
         </div>
 

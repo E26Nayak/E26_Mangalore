@@ -108,7 +108,7 @@ export const CareersPage: React.FC<CareersPageProps> = ({
       metric: '10 Tracks · Cybersecurity 3+3',
       cta: 'Jump to Internships',
       action: () =>
-        document.getElementById('careers-internship')?.scrollIntoView({ behavior: 'smooth' }),
+        { window.location.hash = '#/careers/internship'; window.scrollTo({ top: 0, behavior: 'smooth' }); },
     },
     {
       step: '03 · Hiring',
@@ -285,6 +285,11 @@ export const CareersPage: React.FC<CareersPageProps> = ({
   const handlePillarClick = (id: 'training' | 'internship' | 'hiring') => {
     if (id === 'training') {
       onOpenTraining(null);
+      return;
+    }
+    if (id === 'internship') {
+      window.location.hash = '#/careers/internship';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     document
@@ -847,115 +852,6 @@ export const CareersPage: React.FC<CareersPageProps> = ({
         </div>
       </section>
 
-      {/* 4. SUBTITLE 03: HIRING / OPEN POSITIONS */}
-      <section
-        id="careers-hiring"
-        className="e26-cr-section scroll-mt-20 border-t border-zinc-200 bg-white px-5 py-20 sm:px-8 lg:px-12"
-      >
-        <div className="mx-auto max-w-7xl">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-100 px-3.5 py-1 text-xs font-semibold text-zinc-800">
-                03 · Hiring
-              </span>
-              <h2 className="mt-3 font-heading text-3xl font-bold tracking-tight text-zinc-950 sm:text-5xl">
-                Open Full-Time Roles
-              </h2>
-            </div>
-
-            {/* Department Filter Pills */}
-            <div className="flex flex-wrap gap-2">
-              {DEPARTMENTS.map((dept) => {
-                const active = selectedDept === dept;
-                return (
-                  <button
-                    key={dept}
-                    type="button"
-                    onClick={() => setSelectedDept(dept)}
-                    className={`relative rounded-full px-4 py-2 text-xs font-semibold transition ${
-                      active
-                        ? 'text-white'
-                        : 'border border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-zinc-400 hover:text-zinc-950'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="e26-careers-dept-pill"
-                        transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                        className="absolute inset-0 rounded-full bg-zinc-950"
-                      />
-                    )}
-                    <span className="relative z-10">{dept}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
-            {filteredRoles.map((role) => (
-              <div
-                key={role.id}
-                className="e26-cr-card flex flex-col justify-between rounded-3xl border border-zinc-200 bg-white p-7 transition hover:border-zinc-900 hover:shadow-xl"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">
-                      <Code2 className="h-3.5 w-3.5" />
-                      {role.department}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500">
-                      <MapPin className="h-3.5 w-3.5 text-zinc-400" />
-                      {role.location}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-4 font-heading text-2xl font-bold text-zinc-950">
-                    {role.title}
-                  </h3>
-                  <p className="mt-1 font-mono text-xs text-zinc-500">
-                    {role.type} · {role.experience} Experience
-                  </p>
-                  <p className="mt-3 text-sm leading-relaxed text-zinc-600">{role.summary}</p>
-
-                  <ul className="mt-4 space-y-1.5">
-                    {role.responsibilities.map((resp) => (
-                      <li key={resp} className="flex items-start gap-2 text-xs text-zinc-600">
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-green-500" />
-                        <span>{resp}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="mt-5 flex flex-wrap gap-1.5">
-                    {role.stack.map((tech) => (
-                      <span
-                        key={tech}
-                        className="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 font-mono text-[11px] font-medium text-zinc-700"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="mt-7 flex items-center justify-between border-t border-zinc-100 pt-5">
-                  <span className="flex items-center gap-1.5 text-xs font-medium text-zinc-500">
-                    <Users className="h-4 w-4 text-green-600" /> Direct Hiring Desk
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => openApplication('Full-Time Role', role.title)}
-                    className="inline-flex items-center gap-2 rounded-full bg-zinc-950 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-green-600"
-                  >
-                    Apply Now <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* Application Drawer / Modal */}
       <AnimatePresence>

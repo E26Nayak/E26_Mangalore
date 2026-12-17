@@ -45,7 +45,12 @@ import {
   WHY_ACADEMY_PILLARS,
 } from '../data/careersData';
 import { TrainingNavbar, TrainingSectionKey } from './TrainingNavbar';
+import { DesignNavbar } from './DesignNavbar';
+import { DesignCoursesSection } from './DesignCoursesSection';
+import { BlogsPage } from './BlogsPage';
 import { TrainingSchoolsShowcase } from './TrainingSchoolsShowcase';
+import { TechSchoolPage } from './TechSchoolPage';
+import { MarketingSchoolPage } from './MarketingSchoolPage';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -63,6 +68,7 @@ export const TrainingPage: React.FC<TrainingPageProps> = ({
   onNavigateHiring,
 }) => {
   const [activeSchool, setActiveSchool] = useState<SchoolId | null>(initialSchool);
+  const [showDesignCourses, setShowDesignCourses] = useState(false);
   const [activeSection, setActiveSection] = useState<TrainingSectionKey>('home');
   const [feeDurationView, setFeeDurationView] = useState<'all' | '3m' | '6m'>('all');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -108,7 +114,7 @@ export const TrainingPage: React.FC<TrainingPageProps> = ({
       onSelectSchoolRoute?.(null);
     }
     window.setTimeout(() => {
-      if (section === 'home') {
+      if (section === 'home' || section === 'blogs') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
@@ -285,25 +291,6 @@ export const TrainingPage: React.FC<TrainingPageProps> = ({
         });
       });
 
-      // Scroll-spy Navbar highlight syncing
-      const sectionIds: TrainingSectionKey[] = ['about', 'schools', 'success-story', 'blogs'];
-      sectionIds.forEach((secKey) => {
-        const target = document.getElementById(`training-${secKey}`);
-        if (!target) return;
-        ScrollTrigger.create({
-          trigger: target,
-          start: 'top 45%',
-          end: 'bottom 45%',
-          onEnter: () => setActiveSection(secKey),
-          onEnterBack: () => setActiveSection(secKey),
-        });
-      });
-      ScrollTrigger.create({
-        trigger: '#training-about',
-        start: 'top 70%',
-        onLeaveBack: () => setActiveSection('home'),
-      });
-
       // Kinetic section headers
       gsap.utils.toArray<HTMLElement>('.e26-tr-head').forEach((head) => {
         gsap.from(head, {
@@ -454,6 +441,24 @@ export const TrainingPage: React.FC<TrainingPageProps> = ({
     return `https://wa.me/${ACADEMY_REGISTRATION_INFO.phoneRaw}?text=${encodeURIComponent(msg)}`;
   };
 
+  if (activeSchool === 'tech') {
+    return (
+      <TechSchoolPage
+        onBackToSchools={() => handleSelectSchool(null)}
+        onBackToCareers={onBackToCareers}
+      />
+    );
+  }
+
+  if (activeSchool === 'marketing') {
+    return (
+      <MarketingSchoolPage
+        onBackToSchools={() => handleSelectSchool(null)}
+        onBackToCareers={onBackToCareers}
+      />
+    );
+  }
+
   return (
     <div
       className={`min-h-screen ${
@@ -467,22 +472,46 @@ export const TrainingPage: React.FC<TrainingPageProps> = ({
       />
 
       {/* Dedicated Training Page Navigation Menu */}
-      <TrainingNavbar
-        activeSection={activeSection}
-        activeSchool={activeSchool}
-        lightTheme={isLightNavbar}
-        onSelectSection={handleNavSection}
-        onSelectSchool={handleSelectSchool}
-        onEnquireNow={() => openEnquiryWithContext()}
-        onBackToCareers={onBackToCareers}
-      />
-
-      {currentSchoolObj ? (
-        <TrainingSchoolsShowcase
-          school={currentSchoolObj}
-          onSelectSchool={handleSelectSchool}
-          onEnquireCourse={openEnquiryWithContext}
+      {activeSchool === 'design' ? (
+        <DesignNavbar
+          onBackToSchools={() => {
+            setShowDesignCourses(false);
+            handleSelectSchool(null);
+          }}
+          onContactClick={() => openEnquiryWithContext()}
+          onHomeClick={() => {
+            setShowDesignCourses(false);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onCoursesClick={() => {
+            setShowDesignCourses(true);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
         />
+      ) : (
+        <TrainingNavbar
+          activeSection={activeSection}
+          activeSchool={activeSchool}
+          lightTheme={isLightNavbar}
+          onSelectSection={handleNavSection}
+          onSelectSchool={handleSelectSchool}
+          onEnquireNow={() => openEnquiryWithContext()}
+          onBackToCareers={onBackToCareers}
+        />
+      )}
+
+      {activeSection === 'blogs' && !currentSchoolObj ? (
+        <BlogsPage />
+      ) : currentSchoolObj ? (
+        activeSchool === 'design' && showDesignCourses ? (
+          <DesignCoursesSection onEnquire={(title) => openEnquiryWithContext(title)} />
+        ) : (
+          <TrainingSchoolsShowcase
+            school={currentSchoolObj}
+            onSelectSchool={handleSelectSchool}
+            onEnquireCourse={openEnquiryWithContext}
+          />
+        )
       ) : (
         <div ref={hubRef} className="relative overflow-x-clip">
           {/* Cosmic Gradient Top Glow + Ambient Animated Aurora Orbs */}
@@ -594,67 +623,36 @@ export const TrainingPage: React.FC<TrainingPageProps> = ({
             </div>
           </section>
 
-          {/* 2. METRICS COUNTER BAR (Kinetic Scroll Count + Beam Sweep + Cursor Spotlight) */}
+          {/* 2. METRICS COUNTER BAR */}
           <section className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
-            <div className="e26-tr-stat-bar relative grid grid-cols-2 gap-4 overflow-hidden rounded-3xl border border-[#232D6B] bg-[#040822]/95 p-5 shadow-[0_20px_60px_rgba(8,14,50,0.65)] backdrop-blur-md md:grid-cols-4 md:gap-5 md:p-7">
-              {/* Subtle ambient horizontal shimmer behind stats */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-24 left-1/2 h-48 w-3/4 -translate-x-1/2 rounded-full bg-[#4C75FF]/15 blur-3xl"
-              />
+            {/* Stats Box (Horizontal with vertical purple dividers) */}
+            <div className="e26-tr-stat-bar relative grid grid-cols-2 items-center gap-y-8 py-6 md:grid-cols-4 md:gap-y-0">
+              {ACADEMY_STATS.map((st, idx) => (
+                <div
+                  key={st.label}
+                  className="e26-tr-stat-card group relative flex flex-col items-center justify-center px-4 text-center transition-transform duration-300 hover:-translate-y-1"
+                >
+                  {/* Vertical purple divider on desktop */}
+                  {idx > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-0 top-1/2 hidden h-12 w-px -translate-y-1/2 bg-gradient-to-b from-transparent via-[#5E4AE3]/70 to-transparent md:block"
+                    />
+                  )}
 
-              {ACADEMY_STATS.map((st, idx) => {
-                const beamColors = ['#4C75FF', '#10b981', '#8b5cf6', '#06b6d4'];
-                const accent = beamColors[idx % beamColors.length];
-                return (
-                  <div
-                    key={st.label}
-                    onMouseMove={handleCardSpotlight}
-                    className="e26-tr-stat-card group relative overflow-hidden rounded-2xl border border-[#1A245B] bg-[#070E33]/80 p-5 text-center transition-all duration-300 hover:-translate-y-1 hover:border-[#4C75FF]/60 md:text-left"
+                  <p
+                    className="e26-tr-count font-heading text-4xl font-bold tracking-tight text-white transition-colors duration-300 group-hover:text-[#9DB6FF] sm:text-5xl"
+                    data-target={st.value}
+                    data-suffix={st.suffix}
                   >
-                    {/* Cursor-tracking hover spotlight */}
-                    <div
-                      className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                      style={{
-                        background: `radial-gradient(200px circle at var(--mx, 50%) var(--my, 50%), ${accent}33, transparent 70%)`,
-                      }}
-                    />
-
-                    {/* Scroll-animated top laser beam */}
-                    <div
-                      className="e26-tr-stat-beam absolute inset-x-0 top-0 h-[2.5px]"
-                      style={{
-                        background: `linear-gradient(90deg, ${accent}, #ffffff, ${accent})`,
-                      }}
-                    />
-
-                    <div className="relative z-10 flex items-center justify-center gap-2 md:justify-start">
-                      <span
-                        className="h-2 w-2 rounded-full transition-transform duration-300 group-hover:scale-125"
-                        style={{
-                          backgroundColor: accent,
-                          boxShadow: `0 0 12px ${accent}`,
-                        }}
-                      />
-                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#8B95B5]">
-                        0{idx + 1}
-                      </span>
-                    </div>
-
-                    <p
-                      className="e26-tr-count relative z-10 mt-2.5 bg-gradient-to-br from-white via-[#DAE4FF] to-[#7498FF] bg-clip-text font-heading text-4xl font-bold tracking-tight text-transparent sm:text-5xl"
-                      data-target={st.value}
-                      data-suffix={st.suffix}
-                    >
-                      {st.value}
-                      {st.suffix}
-                    </p>
-                    <p className="relative z-10 mt-2 text-xs font-medium text-[#99A4C4] transition-colors group-hover:text-white sm:text-sm">
-                      {st.label}
-                    </p>
-                  </div>
-                );
-              })}
+                    {st.value}
+                    {st.suffix}
+                  </p>
+                  <p className="mt-2 text-xs font-medium text-[#99A4C4] transition-colors duration-300 group-hover:text-white sm:text-sm">
+                    {st.label}
+                  </p>
+                </div>
+              ))}
             </div>
           </section>
 

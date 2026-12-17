@@ -185,7 +185,7 @@ export const BrandsMarqueeSection: React.FC = () => {
       <div className="pointer-events-none absolute bottom-0 left-0 top-24 z-10 w-16 bg-gradient-to-r from-white to-transparent sm:w-32" />
       <div className="pointer-events-none absolute bottom-0 right-0 top-24 z-10 w-16 bg-gradient-to-l from-white to-transparent sm:w-32" />
 
-      {/* 3-Row Animated Brand & Completed Work Marquee */}
+      {/* 2-Row Animated Brand & Completed Work Marquee */}
       <div className="space-y-4 sm:space-y-5">
         {/* Row 1: Left -> Right */}
         <div className="overflow-hidden">
@@ -201,15 +201,6 @@ export const BrandsMarqueeSection: React.FC = () => {
           <div className="animate-marquee-rtl flex items-center gap-4 sm:gap-8">
             {[...ROW_2, ...ROW_2, ...ROW_2, ...ROW_2].map((item, idx) => (
               <BrandItem key={`r2-${item.name}-${idx}`} item={item} />
-            ))}
-          </div>
-        </div>
-
-        {/* Row 3: Left -> Right */}
-        <div className="overflow-hidden">
-          <div className="animate-marquee-ltr flex items-center gap-4 sm:gap-8">
-            {[...ROW_3, ...ROW_3, ...ROW_3, ...ROW_3].map((item, idx) => (
-              <BrandItem key={`r3-${item.name}-${idx}`} item={item} />
             ))}
           </div>
         </div>

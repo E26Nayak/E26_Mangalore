@@ -289,5 +289,19 @@ export const MILESTONES: MilestoneItem[] = [
     caption: 'Impact proven in uptime, speed & craft.',
     image: '/images/awards.jpg',
   },
+  {
+    id: 'industries',
+    label: 'Industry\nServed',
+    number: '7+',
+    caption: 'Healthcare, retail, fintech, hospitality & enterprise.',
+    image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+  },
+  {
+    id: 'platforms',
+    label: 'Digital Products\n& Platform',
+    number: '10+',
+    caption: 'Scalable SaaS, ERP & custom digital ecosystems.',
+    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80',
+  },
 ];
 

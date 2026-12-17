@@ -1,10 +1,65 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowRight, Sparkles, Users } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const TOTAL_PAGES = 3;
+const HorizontalCountUp: React.FC<{ target: number; suffix?: string }> = ({
+  target,
+  suffix = '',
+}) => {
+  const [count, setCount] = useState(0);
+  const ref = useRef<HTMLSpanElement>(null);
+  const hasAnimated = useRef(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !hasAnimated.current) {
+          hasAnimated.current = true;
+          const duration = 1400;
+          const start = performance.now();
+
+          const tick = (now: number) => {
+            const progress = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            setCount(Math.round(eased * target));
+            if (progress < 1) {
+              requestAnimationFrame(tick);
+            }
+          };
+          requestAnimationFrame(tick);
+        }
+      },
+      { threshold: 0.4 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [target]);
+
+  return (
+    <span ref={ref}>
+      {count}
+      {suffix}
+    </span>
+  );
+};
+
+const TOTAL_PAGES = 10;
+
+const CLIENT_BADGES = [
+  'Alfiya',
+  'Lamiya',
+  'Almirath',
+  'Haris&Co',
+  'JSquare',
+  'HACA',
+];
 
 export const StoryHorizontalSection: React.FC = () => {
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -30,7 +85,7 @@ export const StoryHorizontalSection: React.FC = () => {
           invalidateOnRefresh: true,
           snap: {
             snapTo: 1 / (TOTAL_PAGES - 1),
-            duration: { min: 0.28, max: 0.6 },
+            duration: { min: 0.25, max: 0.55 },
             delay: 0.04,
             ease: 'power2.inOut',
           },
@@ -38,17 +93,15 @@ export const StoryHorizontalSection: React.FC = () => {
         },
       });
 
-      // Gentle GSAP floating motion on each centered story diagram
       gsap.to('.e26-story-diagram', {
         y: -10,
         duration: 2.8,
         repeat: -1,
         yoyo: true,
         ease: 'sine.inOut',
-        stagger: 0.35,
+        stagger: 0.25,
       });
 
-      // Smooth scale/fade reveal when sliding into each full-screen page
       gsap.utils.toArray<HTMLElement>('.e26-story-page').forEach((page, idx) => {
         if (idx === 0) return;
         const inner = page.querySelector('.e26-page-content');
@@ -76,145 +129,486 @@ export const StoryHorizontalSection: React.FC = () => {
     return () => ctx.revert();
   }, []);
 
+  const openContact = () => {
+    window.location.hash = '#/contact';
+    window.scrollTo(0, 0);
+    requestAnimationFrame(() => {
+      window.scrollTo(0, 0);
+    });
+  };
+
   return (
     <section
       ref={sectionRef}
       id="our-story"
       className="relative h-screen w-full overflow-hidden bg-white text-zinc-950"
     >
-      {/* 3 Full-Viewport Horizontal Story Pages */}
       <div ref={trackRef} className="flex h-full w-max items-stretch">
-        {/* PAGE 1: ORIGIN STORY + STUDIO WORKSTATION DIAGRAM */}
+        {/* 01: 14 AUGUST 2024 — THE BEGINNING */}
         <article className="e26-story-page flex h-full w-screen shrink-0 flex-col justify-between px-6 pb-6 pt-20 sm:px-10 sm:pt-24 lg:px-16">
           <div className="e26-page-content mx-auto flex h-full w-full max-w-7xl flex-col justify-between">
-            {/* Top 3-Column Editorial Row */}
             <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
               <div className="md:col-span-5">
+                <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-600">
+                  01 · The Beginning
+                </p>
                 <h2 className="font-heading text-2xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-3xl lg:text-[2.35rem]">
-                  WHAT BEGAN AS JUST ONE TEAM WRITING CLEAN CODE IN A SMALL OFFICE HAS GROWN INTO A FULL-STACK SOFTWARE &amp; AI COMPANY.
+                  14 AUGUST 2024 — WHERE IT ALL STARTED.
                 </h2>
               </div>
-
               <div className="md:col-span-4 md:pl-4">
                 <div className="font-heading text-xl font-normal uppercase leading-snug tracking-tight text-zinc-950 sm:text-2xl lg:text-[1.75rem]">
-                  <p>2023:</p>
-                  <p>ONE STUDIO.</p>
-                  <p>CLEAN ARCHITECTURE.</p>
-                  <p>ONE BOLD VISION.</p>
+                  <p>ONE SMALL OFFICE.</p>
+                  <p>TWO WORKSTATIONS.</p>
+                  <p>ONE SHARED VISION.</p>
                 </div>
               </div>
-
-              <div className="md:col-span-3 md:pt-8">
-                <p className="text-sm leading-relaxed text-zinc-700 sm:text-base">
-                  Built in Mangaluru, Karnataka.
-                  <br />
-                  Our mission was simple:
-                  <br />
-                  Fixed quotes. Reliable code.
-                  <br />
-                  No bloated templates. Just systems that scale.
+              <div className="md:col-span-3 md:pl-4">
+                <p className="text-sm leading-relaxed text-zinc-600 sm:text-[15px]">
+                  Built in Mangaluru, Karnataka. Fixed quotes, reliable code, and systems engineered to scale from day one.
                 </p>
               </div>
             </div>
 
-            {/* Perfect Middle Centered Diagram */}
-            <div className="flex flex-1 items-center justify-center py-2">
-              <img
-                src="/images/story1.jpg"
-                alt="E26 Media software developer workstation illustration"
-                className="e26-story-diagram h-auto max-h-[46vh] w-auto max-w-[90vw] object-contain mix-blend-multiply sm:max-h-[52vh] sm:max-w-[740px]"
-              />
+            <div className="my-auto flex items-center justify-center py-4">
+              <div className="e26-story-diagram flex items-center justify-center">
+                <img
+                  src="/images/office-beginning.jpg"
+                  alt="E26 Small Office with Two Workstations"
+                  className="max-h-[42vh] w-auto rounded-3xl object-contain shadow-xl"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-zinc-100 pt-3 font-mono text-[11px] uppercase tracking-widest text-zinc-400">
+              <span>01 / 10</span>
+              <span>Scroll to continue →</span>
             </div>
           </div>
         </article>
 
-        {/* PAGE 2: GLOBAL REACH STORY + WORLD GLOBE DIAGRAM */}
+        {/* 02: TWO FOUNDERS. ONE SHARED VISION. */}
         <article className="e26-story-page flex h-full w-screen shrink-0 flex-col justify-between px-6 pb-6 pt-20 sm:px-10 sm:pt-24 lg:px-16">
           <div className="e26-page-content mx-auto flex h-full w-full max-w-7xl flex-col justify-between">
-            {/* Top 3-Column Editorial Row */}
             <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
-              <div className="md:col-span-3">
-                <p className="font-heading text-6xl font-bold tracking-tight text-zinc-950 sm:text-7xl lg:text-[5.5rem]">
-                  6+
-                </p>
-                <p className="mt-2 font-heading text-2xl font-normal text-zinc-900 sm:text-3xl">
-                  Countries
-                </p>
-                <p className="mt-1.5 text-sm text-zinc-600 sm:text-base">
-                  From Mangaluru to the World.
-                </p>
-              </div>
-
               <div className="md:col-span-5">
-                <h3 className="font-heading text-2xl font-normal uppercase leading-tight tracking-tight text-zinc-950 sm:text-3xl lg:text-4xl">
-                  WHILE OTHERS PLAYED IT SAFE WITH TEMPLATES, WE ENGINEERED. WHY?
-                </h3>
+                <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-600">
+                  02 · The Founders
+                </p>
+                <h2 className="font-heading text-2xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-3xl lg:text-[2.35rem]">
+                  TWO FOUNDERS. ONE SHARED VISION.
+                </h2>
               </div>
-
-              <div className="md:col-span-4 md:pt-8">
-                <p className="max-w-xs text-sm leading-relaxed text-zinc-700 sm:text-base lg:text-lg">
-                  Because speed, reliability, and measurable ROI are the only language every business understands.
+              <div className="md:col-span-4 md:pl-4">
+                <div className="font-heading text-xl font-normal uppercase leading-snug tracking-tight text-zinc-950 sm:text-2xl lg:text-[1.75rem]">
+                  <p>ENGINEERING.</p>
+                  <p>DESIGN.</p>
+                  <p>EXECUTION.</p>
+                </div>
+              </div>
+              <div className="md:col-span-3 md:pl-4">
+                <p className="text-sm leading-relaxed text-zinc-600 sm:text-[15px]">
+                  Two builders united by a single goal: crafting software and digital platforms that deliver real business ROI.
                 </p>
               </div>
             </div>
 
-            {/* Perfect Middle Centered Diagram */}
-            <div className="flex flex-1 items-center justify-center py-2">
-              <img
-                src="/images/story2.jpg"
-                alt="E26 Media global delivery world globe illustration"
-                className="e26-story-diagram h-auto max-h-[46vh] w-auto max-w-[90vw] object-contain mix-blend-multiply sm:max-h-[52vh] sm:max-w-[740px]"
-              />
+            <div className="my-auto flex items-center justify-center py-4">
+              <div className="e26-story-diagram flex items-center justify-center">
+                <img
+                  src="/images/founders.jpg"
+                  alt="E26 Two Founders. One Shared Vision."
+                  className="max-h-[42vh] w-auto rounded-3xl object-contain shadow-xl"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-zinc-100 pt-3 font-mono text-[11px] uppercase tracking-widest text-zinc-400">
+              <span>02 / 10</span>
+              <span>Scroll to continue →</span>
             </div>
           </div>
         </article>
 
-        {/* PAGE 3: IMPACT & BUILDERS STORY + CONNECTED SQUAD DIAGRAM */}
+        {/* 03: COMPANY GROWTH — 250 SQ. FT. -> 2,000 SQ. FT. */}
         <article className="e26-story-page flex h-full w-screen shrink-0 flex-col justify-between px-6 pb-6 pt-20 sm:px-10 sm:pt-24 lg:px-16">
           <div className="e26-page-content mx-auto flex h-full w-full max-w-7xl flex-col justify-between">
-            {/* Top 3-Column Editorial Row */}
             <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
-              <div className="md:col-span-4">
-                <p className="font-heading text-base font-medium text-zinc-700 sm:text-lg">
-                  100% Client-Centric
+              <div className="md:col-span-5">
+                <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-600">
+                  03 · The Growth (2024–2026)
                 </p>
-                <p className="mt-1 font-heading text-6xl font-bold tracking-tight text-zinc-950 sm:text-7xl lg:text-[5.5rem]">
-                  250+
-                </p>
-                <p className="mt-2 font-heading text-xl font-normal text-zinc-800 sm:text-2xl">
-                  Projects Completed
-                </p>
+                <h2 className="font-heading text-2xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-3xl lg:text-[2.35rem]">
+                  250 SQ. FT. → 2,000 SQ. FT. A JOURNEY OF GROWTH.
+                </h2>
               </div>
-
-              <div className="md:col-span-3 md:pt-8">
-                <p className="max-w-[260px] text-sm leading-relaxed text-zinc-700 sm:text-base lg:text-lg">
-                  We proved that great software works best when backed by speed and real data.
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-end md:col-span-5 md:justify-end">
-                <div>
-                  <p className="font-heading text-6xl font-bold tracking-tight text-zinc-950 sm:text-7xl lg:text-[5.5rem]">
-                    25+
-                  </p>
-                  <p className="mt-1 font-heading text-2xl font-normal uppercase tracking-wide text-zinc-900">
-                    BUILDERS.
-                  </p>
+              <div className="md:col-span-4 md:pl-4">
+                <div className="font-heading text-xl font-normal uppercase leading-snug tracking-tight text-zinc-950 sm:text-2xl lg:text-[1.75rem]">
+                  <p>BIGGER SPACES.</p>
+                  <p>BIGGER RESPONSIBILITIES.</p>
+                  <p>BIGGER AMBITIONS.</p>
                 </div>
-                <p className="max-w-[230px] text-sm leading-relaxed text-zinc-600 sm:pb-1 sm:text-base">
-                  Engineers, Designers &amp; AI Strategists Ready To Scale Your Brand.
+              </div>
+              <div className="md:col-span-3 md:pl-4">
+                <p className="text-sm leading-relaxed text-zinc-600 sm:text-[15px]">
+                  What started in a small workspace in Mangaluru has grown into a technology company bringing engineering, creativity, and security under one roof.
                 </p>
               </div>
             </div>
 
-            {/* Perfect Middle Centered Diagram */}
-            <div className="flex flex-1 items-center justify-center py-2">
-              <img
-                src="/images/story3.jpg"
-                alt="E26 Media connected engineering and creative squad illustration"
-                className="e26-story-diagram h-auto max-h-[46vh] w-auto max-w-[90vw] object-contain mix-blend-multiply sm:max-h-[54vh] sm:max-w-[780px]"
-              />
+            <div className="my-auto flex items-center justify-center py-4">
+              <div className="e26-story-diagram flex items-center justify-center">
+                <img
+                  src="/images/office-growth.jpg"
+                  alt="E26 Growth from 250 sq. ft. to 2,000 sq. ft."
+                  className="max-h-[42vh] w-auto rounded-3xl object-contain shadow-xl"
+                />
+              </div>
             </div>
+
+            <div className="flex items-center justify-between border-t border-zinc-100 pt-3 font-mono text-[11px] uppercase tracking-widest text-zinc-400">
+              <span>03 / 10</span>
+              <span>Scroll to continue →</span>
+            </div>
+          </div>
+        </article>
+
+        {/* 04: GLOBAL PRESENCE — 6+ COUNTRIES */}
+        <article className="e26-story-page flex h-full w-screen shrink-0 flex-col justify-between px-6 pb-6 pt-20 sm:px-10 sm:pt-24 lg:px-16">
+          <div className="e26-page-content mx-auto flex h-full w-full max-w-7xl flex-col justify-between">
+            <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
+              <div className="md:col-span-5">
+                <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-600">
+                  04 · Global Presence
+                </p>
+                <h2 className="font-heading text-2xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-3xl lg:text-[2.35rem]">
+                  6+ COUNTRIES REACHED FROM MANGALURU.
+                </h2>
+              </div>
+              <div className="md:col-span-4 md:pl-4">
+                <div className="font-heading text-xl font-normal uppercase leading-snug tracking-tight text-zinc-950 sm:text-2xl lg:text-[1.75rem]">
+                  <p>INDIA · UAE.</p>
+                  <p>GLOBAL DELIVERY.</p>
+                </div>
+              </div>
+              <div className="md:col-span-3 md:pl-4">
+                <p className="text-sm leading-relaxed text-zinc-600 sm:text-[15px]">
+                  Rooted in Mangaluru, Karnataka. Building technology and lasting business relationships across international markets.
+                </p>
+              </div>
+            </div>
+
+            <div className="my-auto flex items-center justify-center py-4">
+              <div className="e26-story-diagram flex items-center justify-center">
+                <img
+                  src="/images/global-presence.jpg"
+                  alt="E26 Global Presence - 6+ Countries Reached from Mangaluru"
+                  className="max-h-[42vh] w-auto rounded-3xl object-contain shadow-xl"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-zinc-100 pt-3 font-mono text-[11px] uppercase tracking-widest text-zinc-400">
+              <span>04 / 10</span>
+              <span>Scroll to continue →</span>
+            </div>
+          </div>
+        </article>
+
+        {/* 05: WHY E26? */}
+        <article className="e26-story-page flex h-full w-screen shrink-0 flex-col justify-between px-6 pb-6 pt-20 sm:px-10 sm:pt-24 lg:px-16">
+          <div className="e26-page-content mx-auto flex h-full w-full max-w-7xl flex-col justify-between">
+            <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
+              <div className="md:col-span-5">
+                <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-600">
+                  05 · Why E26?
+                </p>
+                <h2 className="font-heading text-2xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-3xl lg:text-[2.35rem]">
+                  WE DIDN&apos;T START BIG. WE STARTED WITH A VISION.
+                </h2>
+              </div>
+              <div className="md:col-span-4 md:pl-4">
+                <div className="font-heading text-xl font-normal uppercase leading-snug tracking-tight text-zinc-950 sm:text-2xl lg:text-[1.75rem]">
+                  <p>SIMPLIFY COMPLEXITY.</p>
+                  <p>EMPOWER BUSINESSES.</p>
+                </div>
+              </div>
+              <div className="md:col-span-3 md:pl-4">
+                <p className="text-sm leading-relaxed text-zinc-600 sm:text-[15px]">
+                  From software development and cybersecurity to artificial intelligence, automation, and digital transformation.
+                </p>
+              </div>
+            </div>
+
+            <div className="my-auto flex items-center justify-center py-4">
+              <div className="e26-story-diagram flex items-center justify-center">
+                <img
+                  src="/images/why-e26.jpg"
+                  alt="Why E26 - Software, Cybersecurity, AI & Cloud Innovation"
+                  className="max-h-[42vh] w-auto rounded-3xl object-contain shadow-xl"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-zinc-100 pt-3 font-mono text-[11px] uppercase tracking-widest text-zinc-400">
+              <span>05 / 10</span>
+              <span>Scroll to continue →</span>
+            </div>
+          </div>
+        </article>
+
+        {/* 06: OUR IMPACT — 250+ PROJECTS */}
+        <article className="e26-story-page flex h-full w-screen shrink-0 flex-col justify-between px-6 pb-6 pt-20 sm:px-10 sm:pt-24 lg:px-16">
+          <div className="e26-page-content mx-auto flex h-full w-full max-w-7xl flex-col justify-between">
+            <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
+              <div className="md:col-span-5">
+                <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-600">
+                  06 · Our Impact
+                </p>
+                <h2 className="font-heading text-2xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-3xl lg:text-[2.35rem]">
+                  250+ PROJECTS DELIVERED.
+                </h2>
+              </div>
+              <div className="md:col-span-4 md:pl-4">
+                <div className="font-heading text-xl font-normal uppercase leading-snug tracking-tight text-zinc-950 sm:text-2xl lg:text-[1.75rem]">
+                  <p>PRACTICAL SOLUTIONS.</p>
+                  <p>DIGITAL PLATFORMS.</p>
+                </div>
+              </div>
+              <div className="md:col-span-3 md:pl-4">
+                <p className="text-sm leading-relaxed text-zinc-600 sm:text-[15px]">
+                  Turning business challenges into practical technology solutions, digital products, and platforms that help businesses grow.
+                </p>
+              </div>
+            </div>
+
+            <div className="my-auto flex items-center justify-center py-4">
+              <div className="e26-story-diagram relative w-full max-w-md overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-8 text-center text-white shadow-2xl">
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-400 to-sky-500" />
+                <div className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-emerald-500/15 blur-2xl" />
+                <p className="font-heading text-6xl font-bold tracking-tight text-emerald-400 sm:text-7xl">
+                  <HorizontalCountUp target={250} suffix="+" />
+                </p>
+                <p className="mt-2 font-mono text-xs uppercase tracking-widest text-zinc-300">
+                  Projects Delivered Worldwide
+                </p>
+                <div className="mt-6 grid grid-cols-3 gap-3 border-t border-zinc-800/80 pt-5 font-mono text-[11px] text-zinc-400">
+                  <div className="rounded-xl bg-zinc-900/80 py-2">
+                    <span className="block font-bold text-white">120+</span>
+                    <span>Web &amp; Apps</span>
+                  </div>
+                  <div className="rounded-xl bg-zinc-900/80 py-2">
+                    <span className="block font-bold text-white">80+</span>
+                    <span>ERP &amp; SaaS</span>
+                  </div>
+                  <div className="rounded-xl bg-zinc-900/80 py-2">
+                    <span className="block font-bold text-white">50+</span>
+                    <span>AI &amp; Cloud</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-zinc-100 pt-3 font-mono text-[11px] uppercase tracking-widest text-zinc-400">
+              <span>06 / 10</span>
+              <span>Scroll to continue →</span>
+            </div>
+          </div>
+        </article>
+
+        {/* 07: OUR CLIENTS — 120+ CLIENTS */}
+        <article className="e26-story-page flex h-full w-screen shrink-0 flex-col justify-between px-6 pb-6 pt-20 sm:px-10 sm:pt-24 lg:px-16">
+          <div className="e26-page-content mx-auto flex h-full w-full max-w-7xl flex-col justify-between">
+            <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
+              <div className="md:col-span-5">
+                <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-600">
+                  07 · Our Clients
+                </p>
+                <h2 className="font-heading text-2xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-3xl lg:text-[2.35rem]">
+                  120+ CLIENTS SERVED.
+                </h2>
+              </div>
+              <div className="md:col-span-4 md:pl-4">
+                <div className="font-heading text-xl font-normal uppercase leading-snug tracking-tight text-zinc-950 sm:text-2xl lg:text-[1.75rem]">
+                  <p>TRUST.</p>
+                  <p>COLLABORATION.</p>
+                  <p>MEASURABLE VALUE.</p>
+                </div>
+              </div>
+              <div className="md:col-span-3 md:pl-4">
+                <p className="text-sm leading-relaxed text-zinc-600 sm:text-[15px]">
+                  Building relationships through trust, collaboration, and a commitment to delivering value.
+                </p>
+              </div>
+            </div>
+
+            <div className="my-auto flex flex-col items-center justify-center gap-6 py-4">
+              <div className="e26-story-diagram text-center">
+                <p className="font-heading text-6xl font-bold text-zinc-950 sm:text-7xl">
+                  <HorizontalCountUp target={120} suffix="+" />
+                </p>
+                <p className="mt-1 font-mono text-xs uppercase tracking-widest text-zinc-400">
+                  Trusted Brand Partners
+                </p>
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
+                  {[
+                    '/images/clients/client-1.png',
+                    '/images/clients/client-2.png',
+                    '/images/clients/client-3.png',
+                    '/images/clients/client-4.png',
+                    '/images/clients/client-5.png',
+                  ].map((src, i) => (
+                    <div
+                      key={src}
+                      className="flex h-16 items-center justify-center rounded-2xl border border-zinc-200 bg-white px-5 py-2.5 shadow-sm transition hover:border-emerald-400 hover:shadow-md"
+                    >
+                      <img
+                        src={src}
+                        alt={`E26 Client Logo ${i + 1}`}
+                        className="h-10 w-auto max-w-[130px] object-contain"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-zinc-100 pt-3 font-mono text-[11px] uppercase tracking-widest text-zinc-400">
+              <span>07 / 10</span>
+              <span>Scroll to continue →</span>
+            </div>
+          </div>
+        </article>
+
+        {/* 08: OUR PEOPLE */}
+        <article className="e26-story-page flex h-full w-screen shrink-0 flex-col justify-between px-6 pb-6 pt-20 sm:px-10 sm:pt-24 lg:px-16">
+          <div className="e26-page-content mx-auto flex h-full w-full max-w-7xl flex-col justify-between">
+            <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
+              <div className="md:col-span-5">
+                <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-600">
+                  08 · Our People
+                </p>
+                <h2 className="font-heading text-2xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-3xl lg:text-[2.35rem]">
+                  DIFFERENT MINDS. ONE PURPOSE.
+                </h2>
+              </div>
+              <div className="md:col-span-4 md:pl-4">
+                <div className="font-heading text-xl font-normal uppercase leading-snug tracking-tight text-zinc-950 sm:text-2xl lg:text-[1.75rem]">
+                  <p>ENGINEERS. DESIGNERS.</p>
+                  <p>SECURITY. MARKETERS.</p>
+                </div>
+              </div>
+              <div className="md:col-span-3 md:pl-4">
+                <p className="text-sm leading-relaxed text-zinc-600 sm:text-[15px]">
+                  A collective of engineers, designers, cybersecurity professionals, marketers, and innovators working together.
+                </p>
+              </div>
+            </div>
+
+            <div className="my-auto flex items-center justify-center py-4">
+              <div className="e26-story-diagram flex items-center justify-center">
+                <img
+                  src="/images/our-people.jpg"
+                  alt="E26 Our People - Development, Design, Marketing, Cybersecurity & Innovation"
+                  className="max-h-[42vh] w-auto rounded-3xl object-contain shadow-xl"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-zinc-100 pt-3 font-mono text-[11px] uppercase tracking-widest text-zinc-400">
+              <span>08 / 10</span>
+              <span>Scroll to continue →</span>
+            </div>
+          </div>
+        </article>
+
+        {/* 09: OUR VISION — MANGALURU TECH HUB */}
+        <article className="e26-story-page flex h-full w-screen shrink-0 flex-col justify-between px-6 pb-6 pt-20 sm:px-10 sm:pt-24 lg:px-16">
+          <div className="e26-page-content mx-auto flex h-full w-full max-w-7xl flex-col justify-between">
+            <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
+              <div className="md:col-span-5">
+                <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-600">
+                  09 · The Future
+                </p>
+                <h2 className="font-heading text-2xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-3xl lg:text-[2.35rem]">
+                  BUILT IN MANGALURU. THINKING BEYOND BOUNDARIES.
+                </h2>
+              </div>
+              <div className="md:col-span-4 md:pl-4">
+                <div className="font-heading text-xl font-normal uppercase leading-snug tracking-tight text-zinc-950 sm:text-2xl lg:text-[1.75rem]">
+                  <p>NURTURING TALENT.</p>
+                  <p>BUILDING A TECH HUB.</p>
+                </div>
+              </div>
+              <div className="md:col-span-3 md:pl-4">
+                <p className="text-sm leading-relaxed text-zinc-600 sm:text-[15px]">
+                  We started here. We&apos;re building the future from here — contributing to Mangaluru&apos;s evolution as a recognised technology hub.
+                </p>
+              </div>
+            </div>
+
+            <div className="my-auto flex items-center justify-center py-4">
+              <div className="e26-story-diagram flex items-center justify-center">
+                <img
+                  src="/images/mangaluru-hub.jpg"
+                  alt="Mangaluru Tech Hub - Built in Mangaluru, Thinking Beyond Boundaries"
+                  className="max-h-[42vh] w-auto rounded-3xl object-contain shadow-xl"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-zinc-100 pt-3 font-mono text-[11px] uppercase tracking-widest text-zinc-400">
+              <span>09 / 10</span>
+              <span>Scroll to continue →</span>
+            </div>
+          </div>
+        </article>
+
+        {/* 10: E26 — BUILD WHAT'S NEXT. */}
+        <article className="e26-story-page relative flex h-full w-screen shrink-0 flex-col justify-between overflow-hidden px-6 pb-6 pt-20 sm:px-10 sm:pt-24 lg:px-16">
+          <div
+            className="pointer-events-none absolute inset-0 opacity-[0.35]"
+            style={{
+              backgroundImage: 'radial-gradient(#cbd5e1 1px, transparent 1px)',
+              backgroundSize: '24px 24px',
+            }}
+          />
+          <div className="pointer-events-none absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-tr from-emerald-400/20 via-teal-300/15 to-sky-400/20 blur-3xl" />
+
+          <div className="e26-page-content relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col items-center justify-center text-center">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-semibold text-emerald-700">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>10 · What&apos;s Next</span>
+            </div>
+
+            <div className="e26-story-diagram relative mt-8 flex items-center justify-center">
+              <div className="absolute h-36 w-36 animate-ping rounded-full border border-emerald-500/20 [animation-duration:3s]" />
+              <div className="absolute h-32 w-32 rounded-3xl border border-emerald-500/30 bg-emerald-500/5" />
+              <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl bg-zinc-950 font-heading text-3xl font-bold text-white shadow-2xl ring-2 ring-emerald-500/30">
+                E26
+              </div>
+            </div>
+
+            <h2 className="mt-10 font-heading text-4xl font-bold uppercase tracking-tight text-zinc-950 sm:text-5xl lg:text-6xl">
+              E26 —{' '}
+              <span className="bg-gradient-to-r from-emerald-600 via-teal-500 to-sky-600 bg-clip-text text-transparent">
+                BUILD WHAT&apos;S NEXT
+              </span>
+              <span className="text-emerald-500">.</span>
+            </h2>
+
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-zinc-600 sm:text-base">
+              From Mangaluru to the world — let&apos;s engineer your next digital product, AI workflow, or enterprise platform.
+            </p>
+
+            <button
+              type="button"
+              onClick={openContact}
+              className="mt-8 inline-flex items-center gap-2.5 rounded-full bg-zinc-950 px-9 py-4 text-sm font-semibold text-white shadow-xl transition hover:scale-105 hover:bg-emerald-600 hover:shadow-emerald-500/25"
+            >
+              <span>Let&apos;s Build Together</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
           </div>
         </article>
       </div>

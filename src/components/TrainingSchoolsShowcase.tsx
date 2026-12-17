@@ -17,7 +17,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
-import { AnimatePresence, MotionValue, motion, useScroll, useTransform } from 'framer-motion';
+import { AnimatePresence, MotionValue, motion, useInView, useScroll, useTransform } from 'framer-motion';
 import {
   ACADEMY_REGISTRATION_INFO,
   AcademyCourse,
@@ -43,6 +43,58 @@ const TOOL_BADGE_STYLES: Record<string, { bg: string; fg: string; ring?: string;
   Figma: { bg: '#18181B', fg: '#F472B6', ring: '#A855F755', label: 'Figma' },
   FigJam: { bg: '#9747FF', fg: '#FFFFFF', label: 'FigJam' },
   'Prototyping and usability testing': { bg: '#09090B', fg: '#34D399', label: 'Prototyping & Usability' },
+};
+
+const AnimatedStatValue: React.FC<{ value: string; durationMs?: number }> = ({
+  value,
+  durationMs = 1400,
+}) => {
+  const ref = useRef<HTMLSpanElement>(null);
+  const isInView = useInView(ref, { once: true, amount: 0.4 });
+  const [display, setDisplay] = useState(value);
+
+  useEffect(() => {
+    if (!isInView) return;
+    const matches = Array.from(value.matchAll(/\d+/g));
+    if (matches.length === 0) {
+      setDisplay(value);
+      return;
+    }
+
+    let rafId = 0;
+    const start = performance.now();
+
+    const tick = (now: number) => {
+      const progress = Math.min((now - start) / durationMs, 1);
+      // Cubic ease-out
+      const eased = 1 - Math.pow(1 - progress, 3);
+
+      let result = '';
+      let lastIndex = 0;
+      for (const m of matches) {
+        const idx = m.index ?? 0;
+        const target = parseInt(m[0], 10);
+        const current = Math.round(target * eased);
+        const formatted =
+          m[0].length > 1 && m[0].startsWith('0')
+            ? String(current).padStart(m[0].length, '0')
+            : String(current);
+        result += value.slice(lastIndex, idx) + formatted;
+        lastIndex = idx + m[0].length;
+      }
+      result += value.slice(lastIndex);
+      setDisplay(result);
+
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [isInView, value, durationMs]);
+
+  return <span ref={ref}>{display}</span>;
 };
 
 const SchoolIllustration: React.FC<{ type: AcademyCourse['illustrationType'] }> = ({ type }) => {
@@ -257,8 +309,8 @@ const DesignCourseStackCard: React.FC<DesignCourseStackCardProps> = ({
       id={`course-${course.id}`}
       className="sticky mb-8 sm:mb-12"
       style={{
-        top: `calc(5.25rem + ${Math.min(index, 4) * 12}px)`,
-        zIndex: 10 + index,
+        top: `${Math.min(index, 4) * 10}px`,
+        zIndex: 50 + index,
       }}
     >
       <motion.div
@@ -267,9 +319,9 @@ const DesignCourseStackCard: React.FC<DesignCourseStackCardProps> = ({
           rotate,
           backgroundColor: course.bannerColor,
         }}
-        className="mx-auto max-w-[1320px] overflow-hidden rounded-[28px] border border-black/10 px-6 py-12 text-white shadow-[0_24px_75px_rgba(0,0,0,0.22)] sm:rounded-[34px] sm:px-12 sm:py-16 lg:px-16"
+        className="flex min-h-screen w-full items-center overflow-hidden px-6 py-12 text-white shadow-[0_24px_75px_rgba(0,0,0,0.22)] sm:px-14 sm:py-16 lg:px-24"
       >
-          <div className="grid items-center gap-8 lg:grid-cols-12">
+          <div className="mx-auto grid w-full max-w-[1320px] items-center gap-8 lg:grid-cols-12">
             {/* Left Content */}
             <div className="lg:col-span-7">
               <div className="flex flex-wrap items-center justify-between gap-4">
@@ -391,7 +443,58 @@ export const TrainingSchoolsShowcase: React.FC<TrainingSchoolsShowcaseProps> = (
   onSelectSchool,
   onEnquireCourse,
 }) => {
+const DESIGN_TESTIMONIALS = [
+  {
+    name: 'Ananya Shetty',
+    role: 'Brand & Graphic Design Cohort',
+    quote:
+      'Learning at E26 Design School shifted me from copying tutorials to building real brand identity systems. The studio critiques made my portfolio stand out.',
+  },
+  {
+    name: 'Karthik Rao',
+    role: 'UI/UX Product Design Cohort',
+    quote:
+      'Working on live product flows in Figma with practicing E26 mentors gave me the confidence to present case studies to real hiring teams.',
+  },
+  {
+    name: 'Fathima Zahra',
+    role: 'Video Editing & Motion Cohort',
+    quote:
+      'From Premiere Pro pacing to DaVinci color grading, every assignment felt like an actual agency brief.',
+  },
+];
+
+const DESIGN_FAQS = [
+  {
+    question: 'How does E26 Design School structure its studio-first training?',
+    answer:
+      'Every cohort is built around live studio briefs, mentor design reviews, and shipping real portfolio projects rather than passive theory.',
+  },
+  {
+    question: 'Will I learn both creative direction and industry-standard tools?',
+    answer:
+      'Yes—we pair Figma, Photoshop, Illustrator, Premiere Pro, and DaVinci Resolve with strong visual hierarchy, storytelling, and problem-solving.',
+  },
+  {
+    question: 'Can beginners without a design degree join the 3M or 6M tracks?',
+    answer:
+      'Absolutely. Both our 3-month and 6-month tracks start from core fundamentals and guide you to production-ready portfolio work.',
+  },
+  {
+    question: 'What career paths open up after completing Graphic Design, UI/UX, or Video Editing?',
+    answer:
+      'Graduates step into roles such as Graphic Designer, UI/UX Designer, Product Designer, Brand Identity Designer, and Video Editor.',
+  },
+  {
+    question: 'How does E26 Media support internships and job placements?',
+    answer:
+      'We provide portfolio reviews, mock interviews, resume refinement, and direct referrals to E26 Media partner agencies and hiring teams.',
+  },
+];
+
   const [selectedCourse, setSelectedCourse] = useState<AcademyCourse | null>(null);
+  const [testimonialIdx, setTestimonialIdx] = useState(0);
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [showColorWipe, setShowColorWipe] = useState(school.id === 'design');
   const designDeckRef = useRef<HTMLElement>(null);
   const { scrollYProgress: designDeckProgress } = useScroll({
@@ -564,31 +667,8 @@ export const TrainingSchoolsShowcase: React.FC<TrainingSchoolsShowcaseProps> = (
             </div>
           </section>
 
-          {/* Dark "Pick One to Explore" Strip */}
-          <section className="bg-black px-6 py-20 text-white sm:px-8">
-            <div className="mx-auto max-w-5xl text-center">
-              <h2 className="font-heading text-4xl font-bold tracking-tight sm:text-5xl">
-                Pick One to <span className="font-serif italic font-normal">Explore</span>
-              </h2>
-              <div className="mt-10 flex flex-wrap items-center justify-center gap-3.5">
-                {school.courses.map((course) => (
-                  <button
-                    key={course.id}
-                    type="button"
-                    onClick={() => scrollToCourseCard(course.id)}
-                    style={{ borderColor: course.bannerColor }}
-                    className="inline-flex items-center gap-2 rounded-full border-2 bg-zinc-950 px-5 py-3 text-sm font-medium text-white transition-transform hover:-translate-y-0.5 hover:bg-white/10"
-                  >
-                    <span>{course.title}</span>
-                    <ArrowRight className="h-4 w-4 opacity-80" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          </section>
-
           {/* White Stats Row with Colored Vertical Dividers + "Creative Career Programs" */}
-          <section className="bg-white px-5 pb-12 pt-16 text-zinc-950 sm:px-8">
+          <section className="bg-white px-5 pb-12 pt-8 text-zinc-950 sm:px-8">
             <div className="mx-auto max-w-5xl">
               <div className="grid grid-cols-2 gap-y-8 md:grid-cols-4">
                 {[
@@ -647,7 +727,7 @@ export const TrainingSchoolsShowcase: React.FC<TrainingSchoolsShowcaseProps> = (
           </section>
 
           {/* Sticky Stacking Vibrant Course Artboards */}
-          <section ref={designDeckRef} className="relative bg-white px-4 pb-24 pt-4 sm:px-8">
+          <section ref={designDeckRef} className="relative flex flex-col gap-16 bg-white pb-0 pt-4">
             {school.courses.map((course, idx) => (
               <DesignCourseStackCard
                 key={course.id}
@@ -660,35 +740,175 @@ export const TrainingSchoolsShowcase: React.FC<TrainingSchoolsShowcaseProps> = (
             ))}
           </section>
 
-          {/* "Why Creativity Flourishes in the Right Environment" */}
-          <section className="mx-auto max-w-6xl px-6 py-24 sm:px-10">
-            <h2 className="font-heading text-3xl font-bold leading-tight text-zinc-950 sm:text-5xl">
-              Why <span className="font-serif italic font-normal">Creativity</span>
-              <br />
-              Flourishes in the Right <span className="underline decoration-[#FF1E56] decoration-4 underline-offset-8">Environment</span>
-            </h2>
+          {/* Dark "Pick One to Explore" Strip */}
+          <section className="sticky top-0 z-[60] flex min-h-screen items-center justify-center bg-black px-6 py-24 text-white sm:px-8">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.5, ease: 'easeOut' }}
+              className="mx-auto max-w-5xl text-center"
+            >
+              <h2 className="font-heading text-5xl font-bold tracking-tight sm:text-6xl lg:text-7xl">
+                Pick One to <span className="font-serif italic font-normal">Explore</span>
+              </h2>
+              <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
+                {school.courses.map((course) => (
+                  <button
+                    key={course.id}
+                    type="button"
+                    onClick={() => scrollToCourseCard(course.id)}
+                    style={{ borderColor: course.bannerColor }}
+                    className="inline-flex items-center gap-3 rounded-full border-2 bg-zinc-950 px-7 py-4 text-base font-medium text-white transition-transform hover:-translate-y-0.5 hover:bg-white/10 sm:text-lg"
+                  >
+                    <span>{course.title}</span>
+                    <ArrowRight className="h-5 w-5 opacity-80" />
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          </section>
 
-            <div className="mt-14 divide-y divide-zinc-200">
-              {school.whyItems.map((item, idx) => (
-                <div
-                  key={item.title}
-                  className="grid items-center gap-6 py-8 md:grid-cols-12"
-                  style={{ borderColor: `${item.accent}55` }}
-                >
-                  <div className="flex items-center gap-5 md:col-span-5">
+          {/* E26 Design Studio Vision Section */}
+          <section className="relative z-[70] bg-white px-6 py-24 sm:px-10">
+            <div className="mx-auto max-w-6xl">
+              <h2 className="font-heading text-3xl font-bold leading-tight text-zinc-950 sm:text-5xl">
+                Built for <span className="font-serif italic font-normal text-violet-600">Real</span>
+                <br />
+                Creative <span className="underline decoration-[#FF3B00] decoration-4 underline-offset-8">Shipping</span>
+              </h2>
+
+              <div className="mt-14 grid gap-6 md:grid-cols-3">
+                {school.whyItems.map((item, idx) => (
+                  <motion.div
+                    key={item.title}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.4, delay: idx * 0.08 }}
+                    className="rounded-3xl border border-zinc-200 bg-zinc-50/70 p-7 transition hover:-translate-y-1 hover:shadow-lg"
+                  >
                     <span
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white shadow-sm"
+                      className="flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-sm"
                       style={{ backgroundColor: item.accent }}
                     >
                       {idx === 0 ? <Layers className="h-5 w-5" /> : idx === 1 ? <Sparkles className="h-5 w-5" /> : <Laptop className="h-5 w-5" />}
                     </span>
-                    <h3 className="font-heading text-xl font-bold text-zinc-950">{item.title}</h3>
-                  </div>
-                  <p className="text-sm leading-relaxed text-zinc-600 md:col-span-7 sm:text-base">
-                    {item.detail}
+                    <h3 className="mt-5 font-heading text-xl font-bold text-zinc-950">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2.5 text-sm leading-relaxed text-zinc-600">
+                      {item.detail}
+                    </p>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Words from Those Who Learned Here */}
+          <section className="relative z-[70] bg-white px-6 py-20 text-zinc-950 sm:px-10">
+            <div className="mx-auto max-w-4xl text-center">
+              <h2 className="font-heading text-3xl font-bold tracking-tight sm:text-5xl">
+                Words from Those
+                <br />
+                Who <span className="font-serif italic font-normal underline decoration-[#FF3B00] decoration-4 underline-offset-8">Learned Here</span>
+              </h2>
+
+              <div className="mt-12 flex items-center justify-center gap-4">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setTestimonialIdx((prev) =>
+                      prev === 0 ? DESIGN_TESTIMONIALS.length - 1 : prev - 1
+                    )
+                  }
+                  aria-label="Previous testimonial"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-violet-300 bg-white text-violet-600 transition hover:bg-violet-50"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </button>
+
+                <motion.div
+                  key={testimonialIdx}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="relative w-full max-w-2xl rounded-3xl border border-zinc-200 bg-zinc-50 p-8 shadow-sm sm:p-12"
+                >
+                  <p className="text-base leading-relaxed text-zinc-800 sm:text-lg">
+                    &ldquo;{DESIGN_TESTIMONIALS[testimonialIdx].quote}&rdquo;
                   </p>
-                </div>
-              ))}
+                  <div className="mt-6 flex flex-col items-center">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-violet-600 text-sm font-bold text-white">
+                      {DESIGN_TESTIMONIALS[testimonialIdx].name
+                        .split(' ')
+                        .map((n) => n[0])
+                        .join('')
+                        .slice(0, 2)}
+                    </span>
+                    <p className="mt-2 font-heading text-sm font-semibold text-zinc-950">
+                      — {DESIGN_TESTIMONIALS[testimonialIdx].name}
+                    </p>
+                    <p className="text-xs text-zinc-500">
+                      {DESIGN_TESTIMONIALS[testimonialIdx].role}
+                    </p>
+                  </div>
+                </motion.div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setTestimonialIdx((prev) => (prev + 1) % DESIGN_TESTIMONIALS.length)
+                  }
+                  aria-label="Next testimonial"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-violet-300 bg-white text-violet-600 transition hover:bg-violet-50"
+                >
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* A Few Things Worth Knowing (FAQ) */}
+          <section className="relative z-[70] bg-white px-6 pb-28 pt-12 text-zinc-950 sm:px-10">
+            <div className="mx-auto max-w-3xl">
+              <div className="text-center">
+                <span className="font-serif text-4xl italic text-violet-600">?</span>
+                <h2 className="mt-2 font-heading text-3xl font-bold tracking-tight sm:text-4xl">
+                  A Few Things{' '}
+                  <span className="font-serif italic font-normal underline decoration-violet-500 decoration-4 underline-offset-8">
+                    Worth Knowing
+                  </span>
+                </h2>
+              </div>
+
+              <div className="mt-12 divide-y divide-zinc-200">
+                {DESIGN_FAQS.map((faq, idx) => {
+                  const isOpen = openFaqIdx === idx;
+                  return (
+                    <div key={faq.question} className="py-5">
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                        className="flex w-full items-center justify-between gap-4 text-left"
+                      >
+                        <span className="font-heading text-base font-semibold text-zinc-900 sm:text-lg">
+                          {faq.question}
+                        </span>
+                        <span className="text-xl font-medium text-violet-600">
+                          {isOpen ? '−' : '+'}
+                        </span>
+                      </button>
+                      {isOpen && (
+                        <p className="mt-3 text-sm leading-relaxed text-zinc-600">
+                          {faq.answer}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </section>
         </div>
@@ -852,61 +1072,125 @@ export const TrainingSchoolsShowcase: React.FC<TrainingSchoolsShowcaseProps> = (
       {/* =================================================================== */}
       {school.theme === 'cosmic-tech' && (
         <div className="relative overflow-hidden bg-[#06070E] text-white">
-          {/* Top atmospheric glow */}
-          <div
-            className="pointer-events-none absolute inset-x-0 top-0 h-[440px] opacity-85"
+          {/* Top atmospheric glow + floating ambient aurora orbs */}
+          <motion.div
+            aria-hidden="true"
+            animate={{ opacity: [0.75, 0.95, 0.75], scale: [1, 1.04, 1] }}
+            transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+            className="pointer-events-none absolute inset-x-0 top-0 h-[440px]"
             style={{
               background:
                 'radial-gradient(ellipse 65% 80% at 15% 0%, rgba(234,88,12,0.45), transparent 65%), radial-gradient(ellipse 60% 85% at 85% 0%, rgba(124,58,237,0.55), transparent 65%)',
             }}
           />
+          <motion.div
+            aria-hidden="true"
+            animate={{ y: [0, -24, 0], x: [0, 18, 0], scale: [1, 1.08, 1] }}
+            transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }}
+            className="pointer-events-none absolute -left-24 top-48 h-72 w-72 rounded-full bg-orange-500/15 blur-[110px]"
+          />
+          <motion.div
+            aria-hidden="true"
+            animate={{ y: [0, 28, 0], x: [0, -20, 0], scale: [1, 1.1, 1] }}
+            transition={{ duration: 13, repeat: Infinity, ease: 'easeInOut' }}
+            className="pointer-events-none absolute -right-24 top-[42%] h-80 w-80 rounded-full bg-violet-600/20 blur-[120px]"
+          />
 
           <section className="relative z-10 mx-auto max-w-7xl px-6 pb-20 pt-16 sm:px-10">
             <div className="grid items-center gap-12 lg:grid-cols-12">
-              <div className="lg:col-span-7">
-                <p className="font-mono text-xs uppercase tracking-widest text-zinc-300">
+              <motion.div
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, ease: 'easeOut' }}
+                className="lg:col-span-7"
+              >
+                <motion.p
+                  initial={{ opacity: 0, x: -14 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.5, delay: 0.1 }}
+                  className="font-mono text-xs uppercase tracking-widest text-zinc-300"
+                >
                   {school.tagline}
-                </p>
-                <h1 className="mt-4 font-heading text-4xl font-bold leading-[1.06] tracking-tight sm:text-6xl">
+                </motion.p>
+                <motion.h1
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: 0.18 }}
+                  className="mt-4 font-heading text-4xl font-bold leading-[1.06] tracking-tight sm:text-6xl"
+                >
                   {school.heroTitle}
-                </h1>
-                <p className="mt-5 max-w-xl text-base leading-relaxed text-zinc-300">
+                </motion.h1>
+                <motion.p
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: 0.28 }}
+                  className="mt-5 max-w-xl text-base leading-relaxed text-zinc-300"
+                >
                   {school.heroSub}
-                </p>
+                </motion.p>
 
-                <div className="mt-8 flex flex-wrap items-center gap-4">
-                  <button
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.55, delay: 0.36 }}
+                  className="mt-8 flex flex-wrap items-center gap-4"
+                >
+                  <motion.button
                     type="button"
+                    whileHover={{ scale: 1.04, boxShadow: '0 0 28px rgba(168,85,247,0.45)' }}
+                    whileTap={{ scale: 0.97 }}
                     onClick={() => onEnquireCourse(school.name, school.courses[0].title)}
                     style={{ backgroundColor: school.accentHex }}
                     className="inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-white shadow-lg transition hover:brightness-110"
                   >
                     I&apos;m Ready <ArrowRight className="h-4 w-4" />
-                  </button>
-                  <button
+                  </motion.button>
+                  <motion.button
                     type="button"
+                    whileHover={{ scale: 1.03, backgroundColor: 'rgba(255,255,255,0.12)' }}
+                    whileTap={{ scale: 0.97 }}
                     onClick={() => scrollToCourseCard(school.courses[0].id)}
-                    className="rounded-full border border-white/20 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white hover:bg-white/10"
+                    className="rounded-full border border-white/20 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white transition"
                   >
                     Inspect Curriculum ↓
-                  </button>
-                </div>
-              </div>
+                  </motion.button>
+                </motion.div>
+              </motion.div>
 
-              {/* Futuristic Core Graphic */}
-              <div className="lg:col-span-5">
-                <div className="relative rounded-3xl border border-white/15 bg-black/50 p-7 backdrop-blur-xl">
+              {/* Futuristic Core Graphic (Floating Card) */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95, y: 24 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ duration: 0.7, delay: 0.2, ease: 'easeOut' }}
+                className="lg:col-span-5"
+              >
+                <motion.div
+                  animate={{ y: [0, -10, 0] }}
+                  transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+                  className="relative rounded-3xl border border-white/15 bg-black/50 p-7 shadow-[0_24px_60px_rgba(124,58,237,0.18)] backdrop-blur-xl"
+                >
                   <div className="flex items-center gap-3 text-xs font-mono uppercase tracking-widest text-zinc-400">
-                    <Cpu className="h-4 w-4 text-violet-400" />
+                    <motion.span
+                      animate={{ rotate: [0, 360] }}
+                      transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}
+                      className="inline-flex"
+                    >
+                      <Cpu className="h-4 w-4 text-violet-400" />
+                    </motion.span>
                     E26 Studio Lab Tracks
                   </div>
                   <div className="mt-5 space-y-3">
                     {school.courses.map((c, idx) => (
-                      <button
+                      <motion.button
                         key={c.id}
                         type="button"
+                        initial={{ opacity: 0, x: 16 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.4, delay: 0.3 + idx * 0.06 }}
+                        whileHover={{ x: 6, borderColor: 'rgba(167,139,250,0.55)', backgroundColor: 'rgba(255,255,255,0.09)' }}
+                        whileTap={{ scale: 0.985 }}
                         onClick={() => scrollToCourseCard(c.id)}
-                        className="flex w-full items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3.5 text-left transition hover:border-white/30 hover:bg-white/[0.08]"
+                        className="flex w-full items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3.5 text-left transition"
                       >
                         <div>
                           <p className="text-sm font-semibold text-white">{c.title}</p>
@@ -915,67 +1199,120 @@ export const TrainingSchoolsShowcase: React.FC<TrainingSchoolsShowcaseProps> = (
                           </p>
                         </div>
                         <span className="font-mono text-xs text-zinc-400">0{idx + 1} ↗</span>
-                      </button>
+                      </motion.button>
                     ))}
                   </div>
-                </div>
-              </div>
+                </motion.div>
+              </motion.div>
             </div>
 
-            {/* Glassmorphic Stats Bar (Screenshot 15 reference) */}
-            <div className="mt-14 grid gap-6 rounded-2xl border border-violet-500/30 bg-white/[0.03] px-8 py-6 backdrop-blur-md sm:grid-cols-3">
-              {school.stats.map((st) => (
-                <div key={st.label} className="flex items-center gap-4">
+            {/* Glassmorphic Stats Bar */}
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.6, ease: 'easeOut' }}
+              className="mt-14 grid gap-6 rounded-2xl border border-violet-500/30 bg-white/[0.03] px-8 py-6 backdrop-blur-md sm:grid-cols-3"
+            >
+              {school.stats.map((st, idx) => (
+                <motion.div
+                  key={st.label}
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.45, delay: idx * 0.1 }}
+                  whileHover={{ y: -3 }}
+                  className="flex items-center gap-4"
+                >
                   <span
                     className="font-heading text-4xl font-bold sm:text-5xl"
                     style={{ color: '#d8b4fe' }}
                   >
-                    {st.value}
+                    <AnimatedStatValue value={st.value} />
                   </span>
                   <span className="text-sm leading-snug text-zinc-300">{st.label}</span>
-                </div>
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
 
             {/* Ecosystem Split Section */}
             <div className="mt-20 grid items-center gap-10 lg:grid-cols-12">
-              <div className="lg:col-span-5">
+              <motion.div
+                initial={{ opacity: 0, x: -24 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.6 }}
+                className="lg:col-span-5"
+              >
                 <h2 className="font-heading text-3xl font-bold text-white sm:text-4xl">
                   {school.whyTitle}
                 </h2>
                 <div className="mt-6 flex flex-wrap gap-2">
-                  {Array.from(new Set(school.courses.flatMap((c) => c.tools))).map((tool) => (
-                    <span
+                  {Array.from(new Set(school.courses.flatMap((c) => c.tools))).map((tool, idx) => (
+                    <motion.span
                       key={tool}
-                      className="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 font-mono text-xs text-zinc-200"
+                      initial={{ opacity: 0, scale: 0.88 }}
+                      whileInView={{ opacity: 1, scale: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.35, delay: Math.min(idx * 0.025, 0.45) }}
+                      whileHover={{
+                        y: -3,
+                        scale: 1.06,
+                        borderColor: 'rgba(167,139,250,0.6)',
+                        backgroundColor: 'rgba(139,92,246,0.16)',
+                      }}
+                      className="cursor-default rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 font-mono text-xs text-zinc-200 transition"
                     >
                       {tool}
-                    </span>
+                    </motion.span>
                   ))}
                 </div>
-              </div>
+              </motion.div>
               <div className="space-y-4 lg:col-span-7">
-                {school.whyItems.map((item) => (
-                  <div
+                {school.whyItems.map((item, idx) => (
+                  <motion.div
                     key={item.title}
-                    className="rounded-2xl border border-white/10 bg-white/[0.03] p-5"
+                    initial={{ opacity: 0, x: 24 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, amount: 0.25 }}
+                    transition={{ duration: 0.5, delay: idx * 0.1 }}
+                    whileHover={{ x: 6, borderColor: 'rgba(167,139,250,0.4)', backgroundColor: 'rgba(255,255,255,0.06)' }}
+                    className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 transition"
                   >
                     <h3 className="font-heading text-lg font-bold text-white">{item.title}</h3>
                     <p className="mt-1.5 text-sm text-zinc-400">{item.detail}</p>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             </div>
 
             {/* Courses Grid */}
             <div className="mt-20 space-y-6">
-              <h2 className="font-heading text-3xl font-bold text-white">Available Specialisations</h2>
+              <motion.h2
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{ duration: 0.5 }}
+                className="font-heading text-3xl font-bold text-white"
+              >
+                Available Specialisations
+              </motion.h2>
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {school.courses.map((course) => (
-                  <div
+                {school.courses.map((course, idx) => (
+                  <motion.div
                     key={course.id}
                     id={`course-${course.id}`}
-                    className="flex flex-col justify-between rounded-3xl border border-white/15 bg-zinc-950/90 p-7 transition hover:border-white/30"
+                    initial={{ opacity: 0, y: 28 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: 0.5, delay: (idx % 3) * 0.1, ease: 'easeOut' }}
+                    whileHover={{
+                      y: -8,
+                      scale: 1.015,
+                      borderColor: 'rgba(167,139,250,0.5)',
+                      boxShadow: '0 22px 45px -15px rgba(124,58,237,0.28)',
+                    }}
+                    className="group flex flex-col justify-between rounded-3xl border border-white/15 bg-zinc-950/90 p-7 transition"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
@@ -985,7 +1322,7 @@ export const TrainingSchoolsShowcase: React.FC<TrainingSchoolsShowcaseProps> = (
                         >
                           {course.mode}
                         </span>
-                        <span className="font-mono text-xs font-bold text-zinc-400">
+                        <span className="font-mono text-xs font-bold text-zinc-400 transition group-hover:text-violet-300">
                           {course.code}
                         </span>
                       </div>
@@ -1008,7 +1345,7 @@ export const TrainingSchoolsShowcase: React.FC<TrainingSchoolsShowcaseProps> = (
                         {course.tools.map((t) => (
                           <span
                             key={t}
-                            className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-mono text-zinc-300"
+                            className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-mono text-zinc-300 transition group-hover:border-white/20"
                           >
                             {t}
                           </span>
@@ -1016,14 +1353,16 @@ export const TrainingSchoolsShowcase: React.FC<TrainingSchoolsShowcaseProps> = (
                       </div>
                     </div>
 
-                    <button
+                    <motion.button
                       type="button"
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.97 }}
                       onClick={() => setSelectedCourse(course)}
                       className="mt-7 inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-bold text-zinc-950 transition hover:bg-green-400"
                     >
                       View Syllabus &amp; Time Period <ArrowUpRight className="h-4 w-4" />
-                    </button>
-                  </div>
+                    </motion.button>
+                  </motion.div>
                 ))}
               </div>
             </div>

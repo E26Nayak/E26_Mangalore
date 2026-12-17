@@ -10,7 +10,9 @@ import { WhatWeDeliverSection } from './components/WhatWeDeliverSection';
 import { RecognitionDeckSection } from './components/RecognitionDeckSection';
 import { LocationsSection } from './components/LocationsSection';
 import { VisibilitySpreadSection } from './components/VisibilitySpreadSection';
+import { WhyChooseE26Section } from './components/WhyChooseE26Section';
 import { ServicesPage } from './components/ServicesPage';
+import { ContactPage } from './components/ContactPage';
 import { CareersPage } from './components/CareersPage';
 import { TrainingPage } from './components/TrainingPage';
 import { SiteFooter } from './components/SiteFooter';
@@ -18,15 +20,28 @@ import { CaseStudyModal } from './components/CaseStudyModal';
 import { CaseStudy } from './data/e26Data';
 import { SERVICE_CATEGORIES } from './data/servicesData';
 import { SchoolId, TRAINING_SCHOOLS } from './data/careersData';
+import { BlogsPage } from './components/BlogsPage';
+import { SuccessStoryPage } from './components/SuccessStoryPage';
+import { InternshipPage } from './components/InternshipPage';
 
 interface AppRoute {
-  view: 'home' | 'services' | 'careers' | 'training';
+  view: 'home' | 'services' | 'careers' | 'training' | 'contact' | 'blogs' | 'success-story';
   slug: string | null;
   school?: SchoolId | null;
   careersFocus?: 'internship' | 'hiring' | null;
+  contactService?: string;
 }
 
 const parseHashRoute = (hash: string): AppRoute => {
+  if (hash === '#/success-story' || hash === '#/success-story/') {
+    return { view: 'success-story', slug: null };
+  }
+  if (hash === '#/blogs' || hash === '#/blogs/' || hash.startsWith('#/blogs?')) {
+    return { view: 'blogs', slug: null };
+  }
+  if (hash === '#/contact' || hash === '#/contact/') {
+    return { view: 'contact', slug: null };
+  }
   if (hash === '#/careers/training' || hash === '#/careers/training/') {
     return { view: 'training', slug: null, school: null };
   }
@@ -210,14 +225,15 @@ export function App() {
       return;
     }
     if (key === 'contacts' || key === 'start-a-build') {
-      document.getElementById('footer')?.scrollIntoView({ behavior: 'smooth' });
+      window.location.hash = '#/contact';
+      setRoute({ view: 'contact', slug: null });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (key === 'blogs') {
-      navigateToTraining(null);
-      window.setTimeout(() => {
-        document.getElementById('training-blogs')?.scrollIntoView({ behavior: 'smooth' });
-      }, 150);
+      window.location.hash = '#/blogs';
+      setRoute({ view: 'blogs', slug: null });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -277,11 +293,30 @@ export function App() {
             onNavigateHiring={() => navigateToCareers('hiring')}
           />
         </main>
+      ) : route.view === 'careers' && route.careersFocus === 'internship' ? (
+        <InternshipPage
+          onBackToCareers={() => {
+            window.location.hash = '#/careers';
+            setRoute({ view: 'careers', slug: null, careersFocus: null });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
       ) : route.view === 'careers' ? (
         <main>
           <CareersPage
             initialFocus={route.careersFocus ?? null}
             onOpenTraining={(school) => navigateToTraining(school ?? null)}
+            onBackHome={() => navigateHomeAndScroll()}
+          />
+        </main>
+      ) : route.view === 'success-story' ? (
+        <SuccessStoryPage />
+      ) : route.view === 'blogs' ? (
+        <BlogsPage />
+      ) : route.view === 'contact' ? (
+        <main>
+          <ContactPage
+            initialService={route.contactService}
             onBackHome={() => navigateHomeAndScroll()}
           />
         </main>
@@ -292,6 +327,11 @@ export function App() {
             onSelectService={(slug) => navigateToServices(slug)}
             onBackHome={() => navigateHomeAndScroll()}
             onSelectCaseStudy={(study) => setSelectedStudy(study)}
+            onOpenContact={(service) => {
+              window.location.hash = '#/contact';
+              setRoute({ view: 'contact', slug: null, contactService: service });
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
           />
         </main>
       ) : (
@@ -310,6 +350,7 @@ export function App() {
             onDarkActiveChange={setIsRecognitionDarkActive}
             lightBg={isLocationsWhiteActive}
           />
+          <WhyChooseE26Section />
           <LocationsSection
             onWhiteActiveChange={setIsLocationsWhiteActive}
             darkBelow={isVisibilityDarkActive}

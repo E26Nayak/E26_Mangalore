@@ -1,987 +1,1123 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence, useScroll, useTransform, useSpring } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  BrainCircuit,
+  BriefcaseBusiness,
+  Code2,
   Cpu,
-  LayoutGrid,
+  GitBranch,
+  Layers,
+  Lock,
+  Megaphone,
+  Network,
   Rocket,
+  Server,
   ShieldCheck,
   Sparkles,
-  X,
+  TrendingUp,
+  Zap,
 } from 'lucide-react';
-import {
-  SERVICE_CATEGORIES,
-  ServiceCategory,
-  ServiceSubcategory,
-} from '../data/servicesData';
-import { CASE_STUDIES, CaseStudy } from '../data/e26Data';
-import { ServiceCardVisual } from './ServiceCardVisual';
-
-gsap.registerPlugin(ScrollTrigger);
+import { CaseStudy } from '../data/e26Data';
 
 interface ServicesPageProps {
   selectedSlug: string | null;
   onSelectService: (slug: string | null) => void;
   onBackHome: () => void;
   onSelectCaseStudy: (study: CaseStudy) => void;
+  onOpenContact?: (service?: string) => void;
 }
 
-const totalSubcategories = SERVICE_CATEGORIES.reduce(
-  (acc, item) => acc + item.subcategories.length,
-  0
-);
+interface ServiceItem {
+  id: string;
+  number: string;
+  title: string;
+  tagline: string;
+  description: string;
+  accent: string;
+  accentBg: string;
+  accentBorder: string;
+  icon: React.ComponentType<{ className?: string }>;
+  subServices: string[];
+  stats: { value: string; label: string }[];
+  highlights: string[];
+}
+
+const CountUpNumber: React.FC<{
+  target: number;
+  suffix?: string;
+  padZero?: boolean;
+}> = ({ target, suffix = '', padZero = false }) => {
+  const [count, setCount] = useState(0);
+  const ref = useRef<HTMLSpanElement>(null);
+  const hasAnimated = useRef(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const triggerCountUp = () => {
+      if (hasAnimated.current) return;
+      const rect = el.getBoundingClientRect();
+      const inView = rect.top < window.innerHeight * 0.9 && rect.bottom > 0;
+      if (!inView || window.scrollY < 10) return;
+
+      hasAnimated.current = true;
+      const duration = 1200;
+      const start = performance.now();
+
+      const tick = (now: number) => {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        setCount(Math.round(eased * target));
+        if (progress < 1) {
+          requestAnimationFrame(tick);
+        }
+      };
+      requestAnimationFrame(tick);
+    };
+
+    window.addEventListener('scroll', triggerCountUp, { passive: true });
+    return () => window.removeEventListener('scroll', triggerCountUp);
+  }, [target]);
+
+  const formatted = padZero && count < 10 ? `0${count}` : `${count}`;
+  return (
+    <span ref={ref}>
+      {formatted}
+      {suffix}
+    </span>
+  );
+};
+
+const CountUpStat: React.FC<{ value: string }> = ({ value }) => {
+  const match = value.match(/^([^\d]*)(\d+(?:\.\d+)?)(.*)$/);
+  const [display, setDisplay] = useState(match ? `${match[1]}0${match[3]}` : value);
+  const ref = useRef<HTMLSpanElement>(null);
+  const hasAnimated = useRef(false);
+
+  useEffect(() => {
+    if (!match) {
+      setDisplay(value);
+      return;
+    }
+    const [, prefix, numStr, suffix] = match;
+    const target = parseFloat(numStr);
+    const decimals = numStr.includes('.') ? numStr.split('.')[1].length : 0;
+
+    const el = ref.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !hasAnimated.current) {
+          hasAnimated.current = true;
+          const duration = 1200;
+          const start = performance.now();
+
+          const tick = (now: number) => {
+            const progress = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            const current = (eased * target).toFixed(decimals);
+            setDisplay(`${prefix}${current}${suffix}`);
+            if (progress < 1) {
+              requestAnimationFrame(tick);
+            }
+          };
+          requestAnimationFrame(tick);
+        }
+      },
+      { threshold: 0.3 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [value]);
+
+  return <span ref={ref}>{display}</span>;
+};
+
+const SERVICES: ServiceItem[] = [
+  {
+    id: 'web-software-development',
+    number: '01',
+    title: 'Web & Software Development',
+    tagline: 'Custom platforms engineered for speed & scale',
+    description:
+      'We architect and build high-performance websites, custom web applications, mobile apps, and tailored ERP/POS software designed around your exact business workflows.',
+    accent: 'text-emerald-400',
+    accentBg: 'bg-emerald-500/10',
+    accentBorder: 'border-emerald-500/30',
+    icon: Code2,
+    subServices: [
+      'Website Development',
+      'Custom Software Development',
+      'Mobile App Development',
+      'E-commerce Development',
+      'Web Application Development',
+      'Enterprise Software Solutions',
+      'ERP & CRM Development',
+      'SaaS Product Development',
+      'Vulnerability Patching',
+    ],
+    stats: [
+      { value: '< 0.8s', label: 'Avg. Load Time' },
+      { value: '99.9%', label: 'Uptime SLA' },
+      { value: '100+', label: 'Builds Shipped' },
+    ],
+    highlights: ['React & Next.js', 'Node.js & Python', 'Flutter & React Native'],
+  },
+  {
+    id: 'ai-data-automation',
+    number: '02',
+    title: 'AI, Data & Automation',
+    tagline: 'Intelligent workflows that work 24/7',
+    description:
+      'Transform manual operations with custom LLM assistants, WhatsApp Business automation, smart IVR calling, and real-time data pipelines that qualify leads and automate support.',
+    accent: 'text-violet-400',
+    accentBg: 'bg-violet-500/10',
+    accentBorder: 'border-violet-500/30',
+    icon: BrainCircuit,
+    subServices: [
+      'AI Automation',
+      'AI & Machine Learning Solutions',
+      'AI Chatbots & Virtual Assistants',
+      'Business Process Automation',
+      'Data Analytics & Business Intelligence',
+      'Data Science & Predictive Analytics',
+      'AI-Powered Business Solutions',
+    ],
+    stats: [
+      { value: '24/7', label: 'Autonomous Ops' },
+      { value: '70%', label: 'Faster Response' },
+      { value: '3.5x', label: 'Lead Qualification' },
+    ],
+    highlights: ['OpenAI & Gemini', 'n8n & Make', 'Custom RAG Pipelines'],
+  },
+  {
+    id: 'digital-marketing-branding',
+    number: '03',
+    title: 'Digital Marketing & Branding',
+    tagline: 'Visibility, brand identity & measurable ROI',
+    description:
+      'From distinctive brand systems and UI/UX to precision SEO, Google & Meta Ads, and social media growth — we build digital engines that convert attention into revenue.',
+    accent: 'text-emerald-400',
+    accentBg: 'bg-emerald-500/10',
+    accentBorder: 'border-emerald-500/30',
+    icon: Megaphone,
+    subServices: [
+      'Digital Marketing',
+      'Search Engine Optimization (SEO)',
+      'Social Media Marketing',
+      'Branding & Visual Identity',
+      'Graphic Design & Creative Services',
+      'Video Editing & Motion Graphics',
+      'Performance Marketing & Paid Advertising',
+    ],
+    stats: [
+      { value: '4.5x', label: 'Avg. ROAS' },
+      { value: '50K+', label: 'Leads Driven' },
+      { value: 'Top 3', label: 'Local Rankings' },
+    ],
+    highlights: ['Technical SEO', 'Google & Meta Ads', 'Brand Design Systems'],
+  },
+  {
+    id: 'cybersecurity-information-security',
+    number: '04',
+    title: 'Cybersecurity & Information Security',
+    tagline: 'Proactive defense for apps, cloud & data',
+    description:
+      'Protect your digital assets with end-to-end security audits, vulnerability assessments, penetration testing, and hardened cloud architectures built for compliance.',
+    accent: 'text-purple-400',
+    accentBg: 'bg-purple-500/10',
+    accentBorder: 'border-purple-500/30',
+    icon: ShieldCheck,
+    subServices: [
+      'Cybersecurity Consulting & Security Assessment',
+      'Vulnerability Assessment & Penetration Testing (VAPT)',
+      'Web Application & API Security Testing',
+      'Network Security & Firewall Implementation',
+      'Endpoint Security & Antivirus Solutions',
+      'Security Operations Center (SOC) Solutions',
+      'Security Information & Event Management (SIEM)',
+      'Identity & Access Management (IAM)',
+      'Email Security & Anti-Phishing Solutions',
+      'Data Loss Prevention (DLP)',
+      'Incident Response & Digital Forensics',
+      'Cybersecurity Compliance & Risk Management',
+    ],
+    stats: [
+      { value: '0', label: 'Breach Tolerance' },
+      { value: '360°', label: 'Threat Coverage' },
+      { value: 'ISO', label: 'Aligned Controls' },
+    ],
+    highlights: ['OWASP Top 10', 'Zero-Trust Access', 'Continuous Monitoring'],
+  },
+  {
+    id: 'it-infrastructure-system-integration',
+    number: '05',
+    title: 'IT Infrastructure & System Integration',
+    tagline: 'Resilient cloud, networks & unified systems',
+    description:
+      'Zero-downtime cloud architectures on AWS, Vercel, and Docker, paired with enterprise networking, server management, and seamless cross-platform system integration.',
+    accent: 'text-emerald-400',
+    accentBg: 'bg-emerald-500/10',
+    accentBorder: 'border-emerald-500/30',
+    icon: Network,
+    subServices: [
+      'IT Infrastructure Design & Implementation',
+      'Network Setup & Configuration',
+      'Server Installation & Management',
+      'Cloud Infrastructure & Migration',
+      'Structured Cabling & Fiber Optic Solutions',
+      'Firewall & Network Security Integration',
+      'CCTV Surveillance Systems',
+      'Biometric & Access Control Integration',
+      'Hardware & Software Integration',
+      'IT Asset Management & Deployment',
+      'Data Center Setup & Management',
+      'Backup & Disaster Recovery Solutions',
+      'Video Conferencing & Audio-Visual Solutions',
+      'IT Support & Maintenance',
+    ],
+    stats: [
+      { value: '99.99%', label: 'Cloud Reliability' },
+      { value: 'Zero', label: 'Downtime Deploys' },
+      { value: 'Auto', label: 'Scaling Ready' },
+    ],
+    highlights: ['AWS & Docker', 'CI/CD Automation', 'High Availability'],
+  },
+  {
+    id: 'business-digital-solutions',
+    number: '06',
+    title: 'Business & Digital Solutions',
+    tagline: 'Operational software tailored to your industry',
+    description:
+      'Replace fragile spreadsheets with unified CRM, inventory, billing, HR, and multi-branch management portals crafted for retail, hospitality, healthcare, and enterprises.',
+    accent: 'text-purple-400',
+    accentBg: 'bg-purple-500/10',
+    accentBorder: 'border-purple-500/30',
+    icon: BriefcaseBusiness,
+    subServices: [
+      'API Development & Third-Party Integrations',
+      'Domain Registration & Business Email Solutions',
+      'UI/UX Design',
+      'Website Maintenance & Management',
+      'Payment Gateway Integration',
+      'Hospital & Clinic Management Systems',
+      'Restaurant POS & Inventory Management',
+      'Digital Transformation Consulting',
+      'Custom CRM & Lead Management Systems',
+    ],
+    stats: [
+      { value: '10x', label: 'Faster Reporting' },
+      { value: '100%', label: 'Custom Fit' },
+      { value: '24/7', label: 'Cloud Access' },
+    ],
+    highlights: ['Custom Dashboards', 'Role-Based Access', 'Real-Time Sync'],
+  },
+  {
+    id: 'additional-system-integration-services',
+    number: '07',
+    title: 'Additional System Integration Services',
+    tagline: 'Connecting legacy tools with modern APIs',
+    description:
+      'Bridge the gap between your existing hardware, payment gateways, accounting software, and modern cloud applications with reliable middleware and custom connectors.',
+    accent: 'text-emerald-400',
+    accentBg: 'bg-emerald-500/10',
+    accentBorder: 'border-emerald-500/30',
+    icon: Layers,
+    subServices: [
+      'Smart Office & Building Automation',
+      'Internet of Things (IoT) Integration',
+      'Attendance & Workforce Management Systems',
+      'Visitor Management Systems',
+      'Intercom & Video Door Phone Systems',
+      'Public Address (PA) & Paging Systems',
+      'Access Control & Turnstile Integration',
+      'Enterprise Wi-Fi & Wireless Network Solutions',
+      'Network Monitoring & Management',
+      'IT Infrastructure Audit & Optimization',
+    ],
+    stats: [
+      { value: '50+', label: 'API Connectors' },
+      { value: 'Real-Time', label: 'Data Sync' },
+      { value: '24/7', label: 'Dedicated Support' },
+    ],
+    highlights: ['REST & GraphQL', 'Webhook Bridges', 'Hardware & POS Sync'],
+  },
+];
 
 export const ServicesPage: React.FC<ServicesPageProps> = ({
   selectedSlug,
   onSelectService,
   onBackHome,
-  onSelectCaseStudy,
+  onOpenContact,
 }) => {
-  const [selectedSubcategory, setSelectedSubcategory] = useState<{
-    category: ServiceCategory;
-    subcategory: ServiceSubcategory;
-  } | null>(null);
-  const [heroDomainIdx, setHeroDomainIdx] = useState(0);
-  const [heroHovered, setHeroHovered] = useState(false);
-  const heroRef = useRef<HTMLElement>(null);
-  const showcaseGridRef = useRef<HTMLDivElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [corePulse, setCorePulse] = useState(0);
+  const [orbitExpanded, setOrbitExpanded] = useState(true);
+  const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 24,
+    restDelta: 0.001,
+  });
+  const heroParallaxY = useTransform(smoothProgress, [0, 0.3], [0, 60]);
 
-  const activeService: ServiceCategory | null = selectedSlug
-    ? SERVICE_CATEGORIES.find((item) => item.slug === selectedSlug) ?? null
-    : null;
-
-  const visibleCategories: ServiceCategory[] = activeService
-    ? [activeService]
-    : SERVICE_CATEGORIES;
-
-  const relatedStudy = activeService?.relatedStudyId
-    ? CASE_STUDIES.find((c) => c.id === activeService.relatedStudyId)
-    : undefined;
-
-  // Auto-cycle highlighted domain card in the floating hero constellation
   useEffect(() => {
-    if (heroHovered) return;
-    const id = window.setInterval(() => {
-      setHeroDomainIdx((prev) => (prev + 1) % SERVICE_CATEGORIES.length);
-    }, 3400);
-    return () => window.clearInterval(id);
-  }, [heroHovered]);
+    if (selectedSlug) return;
 
-  const spotlightCategory = activeService ?? SERVICE_CATEGORIES[heroDomainIdx];
+    const updateActiveOnScroll = () => {
+      const targetY = window.innerHeight * 0.42;
+      let closestIdx = 0;
+      let minDist = Infinity;
 
-  // GSAP Hero staggered entrance + multi-layer floating orbs, orbital rings & badges
-  useLayoutEffect(() => {
-    const heroEl = heroRef.current;
-    if (!heroEl) return;
-
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.e26-srv-hero-item',
-        { opacity: 0, y: 28 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.72,
-          stagger: 0.08,
-          ease: 'power3.out',
-          clearProps: 'transform',
-        }
-      );
-
-      if (prefersReduced) return;
-
-      // Primary Obsidian Stack Card organic float
-      gsap.to('.e26-srv-hero-card', {
-        y: -11,
-        rotation: 0.7,
-        duration: 3.2,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-      });
-
-      // Counter-phase floating telemetry pills & capability chips
-      gsap.to('.e26-hero-float-pill', {
-        y: 9,
-        x: -4,
-        rotation: -1.1,
-        duration: 2.8,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-        stagger: 0.4,
-      });
-
-      gsap.to('.e26-hero-chip', {
-        y: -8,
-        duration: 2.5,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-        stagger: { each: 0.35 },
-      });
-
-      // Continuous slow orbital ring rotation
-      gsap.to('.e26-hero-orbit-cw', {
-        rotation: 360,
-        duration: 28,
-        repeat: -1,
-        ease: 'none',
-      });
-
-      gsap.to('.e26-hero-orbit-ccw', {
-        rotation: -360,
-        duration: 38,
-        repeat: -1,
-        ease: 'none',
-      });
-
-      // Ambient multi-tone gradient auras
-      gsap.to('.e26-hero-orb-a', {
-        x: 38,
-        y: -26,
-        scale: 1.14,
-        duration: 6.5,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-      });
-
-      gsap.to('.e26-hero-orb-b', {
-        x: -30,
-        y: 24,
-        scale: 0.92,
-        duration: 7.4,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-      });
-
-      gsap.to('.e26-hero-orb-c', {
-        x: 22,
-        y: 28,
-        scale: 1.08,
-        duration: 8.2,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-      });
-    }, heroEl);
-
-    return () => ctx.revert();
-  }, []);
-
-  // GSAP ScrollTrigger distinct per-category entrances, expanding section dividers & organic float physics
-  useLayoutEffect(() => {
-    const gridEl = showcaseGridRef.current;
-    if (!gridEl) return;
-
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const ctx = gsap.context(() => {
-      const banners = gridEl.querySelectorAll('.e26-srv-banner');
-      if (banners.length) {
-        gsap.fromTo(
-          banners,
-          { opacity: 0, y: 24, scale: 0.985 },
-          { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: 'power3.out' }
-        );
-      }
-
-      // Animated accent divider lines under each category heading
-      const dividers = gsap.utils.toArray<HTMLElement>('.e26-cat-divider', gridEl);
-      dividers.forEach((line) => {
-        gsap.fromTo(
-          line,
-          { scaleX: 0, transformOrigin: 'left center' },
-          {
-            scaleX: 1,
-            duration: 0.85,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: line,
-              start: 'top 90%',
-              once: true,
-            },
-          }
-        );
-      });
-
-      // Category section headings slide-up + subtle letter focus
-      const headings = gsap.utils.toArray<HTMLElement>('.e26-cat-head', gridEl);
-      headings.forEach((head) => {
-        gsap.fromTo(
-          head,
-          { opacity: 0, x: -24 },
-          {
-            opacity: 1,
-            x: 0,
-            duration: 0.6,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: head,
-              start: 'top 90%',
-              once: true,
-            },
-          }
-        );
-      });
-
-      // Distinct entrance motions per category section
-      const sections = gsap.utils.toArray<HTMLElement>('.e26-cat-section', gridEl);
-      sections.forEach((sec, catIdx) => {
-        const cards = gsap.utils.toArray<HTMLElement>('.e26-srv-card', sec);
-        if (!cards.length) return;
-
-        const mode = catIdx % 4;
-        if (prefersReduced) {
-          gsap.set(cards, { opacity: 1 });
-          return;
-        }
-
-        if (mode === 0) {
-          // Mode 0: Crisp 3D tilt-up reveal with gentle bounce
-          gsap.set(cards, { opacity: 0, y: 52, rotationX: 10, scale: 0.94, transformPerspective: 1000 });
-          ScrollTrigger.batch(cards, {
-            start: 'top 90%',
-            onEnter: (batch) =>
-              gsap.to(batch, {
-                opacity: 1,
-                y: 0,
-                rotationX: 0,
-                scale: 1,
-                duration: 0.72,
-                stagger: 0.08,
-                ease: 'back.out(1.25)',
-                overwrite: true,
-              }),
-            once: true,
-          });
-        } else if (mode === 1) {
-          // Mode 1: Diagonal kinetic glide wave
-          gsap.set(cards, { opacity: 0, x: -28, y: 34, scale: 0.96 });
-          ScrollTrigger.batch(cards, {
-            start: 'top 90%',
-            onEnter: (batch) =>
-              gsap.to(batch, {
-                opacity: 1,
-                x: 0,
-                y: 0,
-                scale: 1,
-                duration: 0.68,
-                stagger: 0.09,
-                ease: 'power4.out',
-                overwrite: true,
-              }),
-            once: true,
-          });
-        } else if (mode === 2) {
-          // Mode 2: Alternating fanned angle cards snapping into alignment
-          cards.forEach((c, ci) =>
-            gsap.set(c, { opacity: 0, y: 44, rotation: ci % 2 === 0 ? -1.8 : 1.8, scale: 0.92 })
-          );
-          ScrollTrigger.batch(cards, {
-            start: 'top 90%',
-            onEnter: (batch) =>
-              gsap.to(batch, {
-                opacity: 1,
-                y: 0,
-                rotation: 0,
-                scale: 1,
-                duration: 0.7,
-                stagger: 0.08,
-                ease: 'back.out(1.15)',
-                overwrite: true,
-              }),
-            once: true,
-          });
-        } else {
-          // Mode 3: Aperture scale-unveil from depth
-          gsap.set(cards, { opacity: 0, scale: 0.87, y: 28 });
-          ScrollTrigger.batch(cards, {
-            start: 'top 90%',
-            onEnter: (batch) =>
-              gsap.to(batch, {
-                opacity: 1,
-                scale: 1,
-                y: 0,
-                duration: 0.65,
-                stagger: 0.08,
-                ease: 'power3.out',
-                overwrite: true,
-              }),
-            once: true,
-          });
+      itemRefs.current.forEach((el, index) => {
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const center = rect.top + rect.height / 2;
+        const dist = Math.abs(center - targetY);
+        if (dist < minDist) {
+          minDist = dist;
+          closestIdx = index;
         }
       });
 
-      if (!prefersReduced) {
-        // Organic staggered floating wave with smooth hover pause
-        const floaters = gsap.utils.toArray<HTMLElement>('.e26-srv-float', gridEl);
-        floaters.forEach((el, i) => {
-          const pattern = i % 3;
-          const floatY = pattern === 0 ? -8 : pattern === 1 ? -12 : -6;
-          const floatRot = pattern === 0 ? -0.45 : pattern === 1 ? 0.5 : -0.3;
-          const duration = 3.0 + (i % 4) * 0.45;
+      setActiveIndex(closestIdx);
+    };
 
-          const tween = gsap.to(el, {
-            y: floatY,
-            rotation: floatRot,
-            duration,
-            delay: (i % 6) * 0.22,
-            repeat: -1,
-            yoyo: true,
-            ease: 'sine.inOut',
-          });
-
-          const onEnter = () => tween.pause();
-          const onLeave = () => tween.resume();
-          el.addEventListener('mouseenter', onEnter);
-          el.addEventListener('mouseleave', onLeave);
-        });
-      }
-
-      ScrollTrigger.refresh();
-    }, gridEl);
-
-    return () => ctx.revert();
+    updateActiveOnScroll();
+    window.addEventListener('scroll', updateActiveOnScroll, { passive: true });
+    return () => window.removeEventListener('scroll', updateActiveOnScroll);
   }, [selectedSlug]);
 
-  const handleCardTiltMove = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const card = e.currentTarget;
-    const rect = card.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    gsap.to(card, {
-      rotateY: px * 7,
-      rotateX: -py * 7,
-      y: -7,
-      transformPerspective: 1000,
-      duration: 0.35,
-      ease: 'power2.out',
-      overwrite: 'auto',
-    });
+  const scrollToService = (index: number) => {
+    const target = itemRefs.current[index];
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   };
 
-  const handleCardTiltLeave = (e: React.MouseEvent<HTMLButtonElement>) => {
-    gsap.to(e.currentTarget, {
-      rotateY: 0,
-      rotateX: 0,
-      y: 0,
-      duration: 0.55,
-      ease: 'elastic.out(1, 0.55)',
-      overwrite: 'auto',
-    });
-  };
+  const activeService = SERVICES[activeIndex];
+  const ActiveIcon = activeService.icon;
 
-  const renderSubcategoryBox = (
-    sub: ServiceSubcategory,
-    idx: number,
-    parent: ServiceCategory
-  ) => (
-    <div key={`${parent.id}-${sub.id}`} className="e26-srv-card">
-      <div className="e26-srv-float will-change-transform">
-        <button
-          type="button"
-          onClick={() => setSelectedSubcategory({ category: parent, subcategory: sub })}
-          onMouseMove={handleCardTiltMove}
-          onMouseLeave={handleCardTiltLeave}
-          className="group flex w-full flex-col text-left will-change-transform focus:outline-none"
-        >
-          {/* Large Visual Preview Frame */}
-          <div className="relative h-[290px] w-full overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-900 shadow-lg shadow-zinc-900/10 transition-shadow duration-300 group-hover:border-zinc-300 group-hover:shadow-2xl group-hover:shadow-zinc-900/25 sm:h-[330px] lg:h-[360px]">
-            <ServiceCardVisual category={parent} subcategory={sub} index={idx} />
-          </div>
+  const selectedService = selectedSlug
+    ? SERVICES.find((s) => s.id === selectedSlug)
+    : null;
 
-          {/* Black Bottom Bar Matching Reference Layout */}
-          <div className="mt-3 flex w-full items-center justify-between gap-3 rounded-xl bg-zinc-950 px-5 py-3.5 text-white shadow-sm transition-all duration-300 group-hover:bg-black group-hover:shadow-md">
-            <span className="font-heading text-base font-medium leading-snug tracking-wide sm:text-[17px]">
-              {sub.title}
-            </span>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white text-zinc-950 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-rotate-12 group-hover:scale-110 group-hover:bg-green-400">
-              <ArrowRight className="h-4 w-4" />
-            </span>
+  if (selectedService) {
+    const DetailIcon = selectedService.icon;
+    return (
+      <div className="min-h-screen bg-white text-zinc-950">
+        <motion.div
+          style={{ scaleX: smoothProgress }}
+          className="fixed left-0 right-0 top-0 z-50 h-1 origin-left bg-gradient-to-r from-emerald-500 via-teal-400 to-sky-500"
+        />
+
+        {/* Detail Hero */}
+        <section className="relative overflow-hidden border-b border-zinc-200/80 bg-gradient-to-br from-emerald-50/50 via-white to-sky-50/50 pt-24 pb-12">
+          {/* Subtle Animated Background Orbs */}
+          <motion.div
+            animate={{ x: [0, 30, 0], y: [0, -20, 0] }}
+            transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
+            className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-emerald-400/15 blur-3xl"
+          />
+          <motion.div
+            animate={{ x: [0, -25, 0], y: [0, 20, 0] }}
+            transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+            className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-sky-400/15 blur-3xl"
+          />
+          <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+            <button
+              type="button"
+              onClick={() => onSelectService(null)}
+              className="mb-8 inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-4 py-1.5 text-xs font-semibold text-zinc-700 shadow-sm transition hover:border-zinc-300 hover:bg-zinc-50"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              All Services
+            </button>
+
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: 'easeOut' }}
+              className="max-w-5xl"
+            >
+              <div className="flex items-center gap-4">
+                <motion.div
+                  animate={{
+                    boxShadow: [
+                      '0 0 0 0px rgba(16, 185, 129, 0.35)',
+                      '0 0 0 14px rgba(16, 185, 129, 0)',
+                      '0 0 0 0px rgba(16, 185, 129, 0)',
+                    ],
+                  }}
+                  transition={{ duration: 2.6, repeat: Infinity, ease: 'easeOut' }}
+                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-zinc-950 text-white shadow-lg"
+                >
+                  <DetailIcon className={`h-7 w-7 ${selectedService.accent}`} />
+                </motion.div>
+                <div>
+                  <p className="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-600">
+                    Service {selectedService.number}
+                  </p>
+                  <h1 className="mt-1 font-heading text-4xl font-bold tracking-tight text-zinc-950 sm:text-5xl lg:text-6xl">
+                    {selectedService.title}
+                  </h1>
+                </div>
+              </div>
+
+              <p className="mt-6 font-heading text-xl font-medium leading-snug text-zinc-800 sm:text-2xl lg:text-3xl">
+                {selectedService.tagline}
+              </p>
+              <p className="mt-3 max-w-4xl text-base leading-relaxed text-zinc-600 sm:text-lg">
+                {selectedService.description}
+              </p>
+            </motion.div>
+
+            {/* Horizontal Highlight Cards Strip */}
+            <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3" style={{ perspective: 900 }}>
+              {[
+                {
+                  step: '01 · Architecture',
+                  desc: 'Clean, scalable foundations tailored to your workflows.',
+                },
+                {
+                  step: '02 · Execution',
+                  desc: 'Rapid, tested delivery with modern engineering standards.',
+                },
+                {
+                  step: '03 · Scale & Support',
+                  desc: 'Continuous optimization, monitoring, and growth.',
+                },
+              ].map((pillar, i) => (
+                <motion.div
+                  key={pillar.step}
+                  initial={{ opacity: 0, y: 28, rotateX: 16 }}
+                  animate={{ opacity: 1, y: 0, rotateX: 0 }}
+                  transition={{ duration: 0.5, delay: 0.15 + i * 0.12, ease: 'easeOut' }}
+                  whileHover={{ y: -6, scale: 1.02 }}
+                  className="relative overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-950 p-6 text-white shadow-lg"
+                >
+                  <motion.div
+                    animate={{ x: ['-100%', '200%'] }}
+                    transition={{
+                      duration: 3.5,
+                      repeat: Infinity,
+                      repeatDelay: 2.5,
+                      delay: i * 0.6,
+                      ease: 'easeInOut',
+                    }}
+                    className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/10 to-transparent skew-x-12"
+                  />
+                  <p className="font-mono text-xs uppercase tracking-wider text-zinc-400">
+                    {pillar.step}
+                  </p>
+                  <p className={`mt-3 font-heading text-xl font-bold ${selectedService.accent}`}>
+                    {selectedService.highlights[i] || selectedService.title}
+                  </p>
+                  <p className="mt-1.5 text-sm text-zinc-300">{pillar.desc}</p>
+                </motion.div>
+              ))}
+            </div>
           </div>
-        </button>
+        </section>
+
+        {/* Dark Statement & Stats Band */}
+        <section className="bg-zinc-950 py-16 text-white">
+          <div className="mx-auto max-w-4xl px-5 text-center sm:px-8">
+            <p className="font-heading text-xl font-medium leading-relaxed text-zinc-200 sm:text-2xl">
+              {selectedService.description}
+            </p>
+            <div className="mt-10 grid grid-cols-3 gap-6 border-t border-zinc-800 pt-8">
+              {selectedService.stats.map((stat) => (
+                <div key={stat.label}>
+                  <p className={`font-heading text-2xl font-bold sm:text-3xl ${selectedService.accent}`}>
+                    <CountUpStat value={stat.value} />
+                  </p>
+                  <p className="mt-1 text-xs text-zinc-400">{stat.label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Services We Provide Grid */}
+        <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-12">
+          <h2 className="font-heading text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl">
+            Services We Provide
+          </h2>
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {selectedService.subServices.map((sub, idx) => (
+              <motion.div
+                key={sub}
+                initial={{ opacity: 0, y: 28, scale: 0.96 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.15 }}
+                animate={{ y: [0, -6, 0] }}
+                transition={{
+                  opacity: { duration: 0.4, delay: (idx % 3) * 0.08 },
+                  scale: { duration: 0.4, delay: (idx % 3) * 0.08 },
+                  y: {
+                    duration: 3.6 + (idx % 3) * 0.4,
+                    repeat: Infinity,
+                    ease: 'easeInOut',
+                    delay: idx * 0.2,
+                  },
+                }}
+                whileHover={{ y: -10, scale: 1.02 }}
+                className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-950 p-7 text-white shadow-lg transition-shadow hover:border-emerald-500/40 hover:shadow-xl hover:shadow-emerald-500/10"
+              >
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-transparent via-emerald-500/60 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                <div>
+                  <span className="font-mono text-xs text-zinc-500">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <h3 className="mt-2 font-heading text-xl font-bold text-white">
+                    {sub}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-zinc-400">
+                    Tailored {sub.toLowerCase()} engineered for reliability, security, and measurable business growth.
+                  </p>
+                </div>
+                <div className="mt-6 flex items-center justify-between">
+                  <button
+                    type="button"
+                    onClick={() => onOpenContact?.(selectedService.title)}
+                    className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 px-4 py-2 text-xs font-semibold text-white transition hover:border-emerald-500 hover:bg-emerald-500 hover:text-zinc-950"
+                  >
+                    <span>Let&apos;s Talk</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                  <motion.div
+                    animate={{ y: [0, -4, 0], rotate: [0, 5, 0] }}
+                    transition={{
+                      duration: 3,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                      delay: idx * 0.15,
+                    }}
+                  >
+                    <DetailIcon className={`h-8 w-8 opacity-25 transition group-hover:scale-110 group-hover:opacity-60 ${selectedService.accent}`} />
+                  </motion.div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </section>
+
+        {/* Contact / Consultation Form */}
+        <section id="service-contact" className="border-t border-zinc-200 bg-zinc-50/80 py-20">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
+            <div className="lg:col-span-5">
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold text-emerald-700">
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>Start a Conversation</span>
+              </div>
+              <h2 className="mt-4 font-heading text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl">
+                Build seamless digital systems with our tailored engineering.
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-zinc-600">
+                Share your requirements for {selectedService.title} and our team will get back to you with a clear roadmap.
+              </p>
+
+              <div className="mt-8 space-y-3 rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-mono uppercase tracking-wider text-zinc-400">Response SLA</span>
+                  <span className="font-semibold text-emerald-600">Under 24 Hours</span>
+                </div>
+                <div className="flex items-center justify-between border-t border-zinc-100 pt-3 text-xs">
+                  <span className="font-mono uppercase tracking-wider text-zinc-400">Direct Email</span>
+                  <span className="font-semibold text-zinc-900">hr@e26media.com</span>
+                </div>
+                <div className="flex items-center justify-between border-t border-zinc-100 pt-3 text-xs">
+                  <span className="font-mono uppercase tracking-wider text-zinc-400">WhatsApp</span>
+                  <span className="font-semibold text-zinc-900">+91 84959 01407</span>
+                </div>
+              </div>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                window.open('https://wa.me/918495901407', '_blank', 'noopener,noreferrer');
+              }}
+              className="space-y-5 rounded-3xl border border-zinc-200/90 bg-white p-7 shadow-xl shadow-zinc-900/5 sm:p-9 lg:col-span-7"
+            >
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                    Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Enter Your Name"
+                    className="mt-2 w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-4 py-3 text-sm text-zinc-950 placeholder-zinc-400 transition focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                    Email
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    placeholder="Enter Email"
+                    className="mt-2 w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-4 py-3 text-sm text-zinc-950 placeholder-zinc-400 transition focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                  Phone Number
+                </label>
+                <input
+                  type="tel"
+                  placeholder="+91"
+                  className="mt-2 w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-4 py-3 text-sm text-zinc-950 placeholder-zinc-400 transition focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                  Message
+                </label>
+                <textarea
+                  rows={4}
+                  placeholder="Tell us about your project, timeline, and goals..."
+                  className="mt-2 w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-4 py-3 text-sm text-zinc-950 placeholder-zinc-400 transition focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                />
+              </div>
+              <button
+                type="submit"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-950 px-6 py-3.5 text-sm font-semibold text-white shadow-md transition hover:bg-emerald-600 sm:w-auto"
+              >
+                <span>Send Inquiry</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </form>
+          </div>
+        </section>
       </div>
-    </div>
-  );
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-white pt-24 text-zinc-950">
-      {/* TOP BAND: Dynamic Floating Services Overview */}
-      <section
-        ref={heroRef}
-        className="bg-arch-grid relative overflow-hidden border-b border-zinc-200 bg-zinc-50/70 pt-10 sm:pt-14"
-      >
-        {/* Ambient Floating Background Orbs */}
-        <div className="e26-hero-orb-a pointer-events-none absolute -right-24 -top-24 h-[420px] w-[420px] rounded-full bg-green-400/20 blur-3xl" />
-        <div className="e26-hero-orb-b pointer-events-none absolute -bottom-28 left-1/4 h-80 w-80 rounded-full bg-sky-400/15 blur-3xl" />
-        <div className="e26-hero-orb-c pointer-events-none absolute right-1/3 top-1/4 h-64 w-64 rounded-full bg-violet-400/12 blur-3xl" />
+    <div className="min-h-screen bg-white text-zinc-950">
+      {/* Poured Scroll Progress Bar */}
+      <motion.div
+        style={{ scaleX: smoothProgress }}
+        className="fixed left-0 right-0 top-0 z-50 h-1 origin-left bg-gradient-to-r from-emerald-500 via-teal-400 to-sky-500"
+      />
+      {/* Top Hero Header */}
+      <section className="relative flex min-h-screen flex-col justify-center overflow-hidden border-b border-zinc-200/80 bg-gradient-to-br from-emerald-50/80 via-slate-50 to-sky-50/80 pt-24 pb-16">
+        {/* Subtle architectural grid & floating ambient glows */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.35]"
+          style={{
+            backgroundImage:
+              'radial-gradient(#94a3b8 1px, transparent 1px)',
+            backgroundSize: '24px 24px',
+          }}
+        />
+        <motion.div
+          animate={{ y: [0, -16, 0], x: [0, 10, 0] }}
+          transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+          className="pointer-events-none absolute -top-28 left-1/2 h-96 w-[44rem] -translate-x-1/2 rounded-full bg-gradient-to-tr from-emerald-400/25 via-sky-400/20 to-violet-400/25 blur-3xl"
+        />
 
-        <div className="relative mx-auto max-w-[1440px] px-5 pb-12 sm:px-8 lg:px-14 lg:pb-16">
-          <div className="e26-srv-hero-item flex flex-wrap items-center justify-between gap-4">
-            <span className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white/90 px-3.5 py-1.5 font-mono text-xs uppercase tracking-widest text-green-700 shadow-sm backdrop-blur-sm">
-              <span className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
-              Services Overview · Mangaluru · Bangalore · Dubai
-            </span>
-
+        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+            className="flex flex-wrap items-center justify-between gap-4"
+          >
             <button
               type="button"
               onClick={onBackHome}
-              className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-zinc-600 shadow-sm transition hover:border-zinc-400 hover:text-zinc-950"
+              className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white/90 px-4 py-1.5 text-xs font-semibold text-zinc-700 shadow-sm backdrop-blur transition hover:border-zinc-300 hover:bg-zinc-50"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Back to Home
             </button>
-          </div>
 
-          <div className="mt-8 grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* LEFT: Editorial Headline + CTAs + Floating Domain Quick-Chips */}
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold text-emerald-700">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>7 Core Practices · End-to-End Delivery</span>
+            </div>
+          </motion.div>
+
+          <div className="mt-6 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+            {/* Left: Heading, Subtitle & Quick-jump Pills */}
             <div className="lg:col-span-7">
-              <h1 className="e26-srv-hero-item font-heading text-4xl font-semibold leading-[1.06] tracking-tight text-zinc-950 sm:text-5xl lg:text-[3.75rem]">
-                Complete IT, Software, Cybersecurity &amp;{' '}
-                <span className="relative inline-block text-zinc-950">
-                  Digital Growth Directory.
-                  <svg
-                    viewBox="0 0 420 18"
-                    className="pointer-events-none absolute -bottom-2 left-0 h-3.5 w-full"
-                    fill="none"
-                  >
-                    <motion.path
-                      d="M4 12 C95 3, 215 15, 416 6"
-                      stroke="#22c55e"
-                      strokeWidth="4.5"
-                      strokeLinecap="round"
-                      strokeDasharray={440}
-                      initial={{ strokeDashoffset: 440 }}
-                      animate={{ strokeDashoffset: 0 }}
-                      transition={{ duration: 1.0, delay: 0.25, ease: 'easeOut' }}
-                    />
-                  </svg>
-                </span>
-              </h1>
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.08 }}
+              >
+                <h1 className="font-heading text-5xl font-bold tracking-tight text-zinc-950 sm:text-6xl lg:text-[4rem] lg:leading-[1.05]">
+                  Services built for{' '}
+                  <span className="bg-gradient-to-r from-emerald-600 via-teal-500 to-sky-600 bg-clip-text text-transparent">
+                    real scale
+                  </span>
+                  <span className="text-emerald-500">.</span>
+                </h1>
+                <p className="mt-5 max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg">
+                  From custom software and AI automation to cybersecurity and digital growth — we engineer connected systems that move your business forward.
+                </p>
+              </motion.div>
 
-              <p className="e26-srv-hero-item mt-6 max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg">
-                At E26 Media, we deliver end-to-end websites, custom software &amp; ERP systems, AI
-                automation, digital marketing, enterprise cybersecurity, IT infrastructure, and smart
-                office integration across Mangaluru, Bangalore &amp; Dubai.
-              </p>
-
-              {/* Hero CTAs */}
-              <div className="e26-srv-hero-item mt-7 flex flex-wrap items-center gap-3.5">
-                <button
-                  type="button"
-                  onClick={() =>
-                    document
-                      .getElementById('valued-services')
-                      ?.scrollIntoView({ behavior: 'smooth' })
-                  }
-                  className="inline-flex items-center gap-2 rounded-full bg-zinc-950 px-6 py-3.5 text-xs font-semibold text-white shadow-lg shadow-zinc-950/15 transition hover:-translate-y-0.5 hover:bg-green-600 sm:text-sm"
-                >
-                  <Sparkles className="h-4 w-4 text-green-400" />
-                  Explore All {totalSubcategories} Services
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-
-                <a
-                  href={`https://wa.me/918495901407?text=${encodeURIComponent(
-                    'Hi E26 Media! I would like to discuss a project.'
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-white px-6 py-3.5 text-xs font-semibold text-zinc-900 shadow-sm transition hover:-translate-y-0.5 hover:border-zinc-950 sm:text-sm"
-                >
-                  <Rocket className="h-4 w-4 text-green-600" />
-                  Start a Build
-                  <ArrowUpRight className="h-4 w-4" />
-                </a>
-              </div>
-
-              {/* Floating Quick-Jump Capability Chips */}
-              <div className="e26-srv-hero-item mt-8 flex flex-wrap gap-2">
-                {SERVICE_CATEGORIES.slice(0, 4).map((cat, idx) => (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => {
-                      onSelectService(cat.slug);
-                      window.setTimeout(() => {
-                        document
-                          .getElementById('valued-services')
-                          ?.scrollIntoView({ behavior: 'smooth' });
-                      }, 80);
-                    }}
-                    className="e26-hero-chip inline-flex items-center gap-2 rounded-full border border-zinc-200/90 bg-white/90 px-3.5 py-1.5 text-xs font-medium text-zinc-700 shadow-sm backdrop-blur-sm transition hover:border-zinc-900 hover:bg-zinc-950 hover:text-white"
-                  >
-                    <span
-                      className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: cat.accentColor }}
-                    />
-                    <span className="font-mono text-[10px] opacity-60">0{idx + 1}</span>
-                    <span>{cat.shortTitle}</span>
-                  </button>
-                ))}
-              </div>
+              {/* Quick-jump Service Pills */}
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.16 }}
+                className="mt-8 flex flex-wrap gap-2.5"
+              >
+                {SERVICES.map((service, idx) => {
+                  const Icon = service.icon;
+                  return (
+                    <motion.button
+                      key={service.id}
+                      type="button"
+                      whileHover={{ y: -2, scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={() => scrollToService(idx)}
+                      className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
+                        idx === activeIndex
+                          ? 'border-zinc-950 bg-zinc-950 text-white shadow-md'
+                          : 'border-zinc-200 bg-white/90 text-zinc-700 hover:border-zinc-400 hover:bg-zinc-50'
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5 text-emerald-500" />
+                      <span>{service.title}</span>
+                    </motion.button>
+                  );
+                })}
+              </motion.div>
             </div>
 
-            {/* RIGHT: Animated Floating Orbital Constellation + Live Auto-Cycling Domain Deck */}
-            <div
-              onMouseEnter={() => setHeroHovered(true)}
-              onMouseLeave={() => setHeroHovered(false)}
-              className="e26-srv-hero-item relative flex min-h-[370px] items-center justify-center lg:col-span-5"
+            {/* Right: Creative Animated Orbital Constellation */}
+            <motion.div
+              style={{ y: heroParallaxY }}
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.6, delay: 0.15 }}
+              className="hidden lg:col-span-5 lg:flex lg:items-center lg:justify-center"
             >
-              {/* Rotating Outer Orbital Ring */}
-              <div className="e26-hero-orbit-cw pointer-events-none absolute h-[340px] w-[340px] rounded-full border border-dashed border-zinc-300/80 sm:h-[390px] sm:w-[390px]">
-                <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-green-500 shadow-[0_0_12px_rgba(34,197,94,0.8)]" />
-                <span className="absolute bottom-8 right-6 h-2.5 w-2.5 rounded-full bg-sky-500 shadow-[0_0_10px_rgba(14,165,233,0.75)]" />
-              </div>
+              <div className="relative flex h-[290px] w-[290px] items-center justify-center">
+                {/* Ambient center glow */}
+                <div className="pointer-events-none absolute h-52 w-52 rounded-full bg-gradient-to-tr from-emerald-500/25 via-sky-500/20 to-violet-500/25 blur-3xl" />
 
-              {/* Rotating Counter-Clockwise Inner Ring */}
-              <div className="e26-hero-orbit-ccw pointer-events-none absolute h-[265px] w-[265px] rounded-full border border-zinc-200/90 sm:h-[300px] sm:w-[300px]">
-                <span className="absolute -bottom-1 left-1/3 h-2.5 w-2.5 rounded-full bg-violet-500 shadow-[0_0_10px_rgba(139,92,246,0.75)]" />
-              </div>
-
-              {/* Floating Top-Right Telemetry Pill */}
-              <div className="e26-hero-float-pill pointer-events-none absolute -top-1 right-0 z-20 hidden items-center gap-2 rounded-2xl border border-zinc-200 bg-white/95 px-3.5 py-2 shadow-lg shadow-zinc-900/10 backdrop-blur-md sm:inline-flex">
-                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-green-100 text-green-700">
-                  <Cpu className="h-3.5 w-3.5" />
-                </span>
-                <div className="text-left">
-                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-900">
-                    {totalSubcategories} Services · 7 Domains
-                  </p>
-                  <p className="text-[10px] text-zinc-500">Full-Stack &amp; Infrastructure</p>
-                </div>
-              </div>
-
-              {/* Floating Bottom-Left Speed / Uptime Pill */}
-              <div className="e26-hero-float-pill pointer-events-none absolute -bottom-2 left-0 z-20 hidden items-center gap-2 rounded-2xl border border-zinc-200 bg-white/95 px-3.5 py-2 shadow-lg shadow-zinc-900/10 backdrop-blur-md sm:inline-flex">
-                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-sky-100 text-sky-700">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                </span>
-                <div className="text-left">
-                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-900">
-                    180ms Edge · 99.9% SLA
-                  </p>
-                  <p className="text-[10px] text-zinc-500">India · UAE · Global</p>
-                </div>
-              </div>
-
-              {/* Primary Obsidian Floating Spotlight Card (Cycles through 7 Domains) */}
-              <div className="e26-srv-hero-card relative z-10 w-full max-w-md overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-6 text-white shadow-[0_28px_70px_rgba(9,9,11,0.28)] sm:p-7">
-                {/* Dynamic top accent bar */}
-                <div
-                  className="absolute inset-x-0 top-0 h-1 transition-colors duration-500"
-                  style={{ backgroundColor: spotlightCategory.accentColor }}
+                {/* Outer rotating dashed ring */}
+                <motion.div
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
+                  className="absolute inset-2 rounded-full border border-dashed border-zinc-300/80"
                 />
 
-                {/* Subtle radial corner glow */}
-                <div
-                  className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full opacity-25 blur-2xl transition-colors duration-500"
-                  style={{ backgroundColor: spotlightCategory.accentColor }}
+                {/* Middle counter-rotating ring */}
+                <motion.div
+                  animate={{ rotate: -360 }}
+                  transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
+                  className="absolute inset-12 rounded-full border border-emerald-500/30"
                 />
 
-                <div className="relative z-10 flex items-center justify-between text-[11px] font-mono uppercase tracking-widest text-zinc-400">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span
-                      className="h-2 w-2 rounded-full animate-pulse"
-                      style={{ backgroundColor: spotlightCategory.accentColor }}
+                {/* Inner ring */}
+                <div className="absolute inset-24 rounded-full border border-zinc-200 bg-white/60 shadow-inner backdrop-blur-sm" />
+
+                {/* Double Shockwave Ripple on E26 Click */}
+                {corePulse > 0 && (
+                  <>
+                    <motion.div
+                      key={`wave-1-${corePulse}`}
+                      initial={{ scale: 0.8, opacity: 0.85 }}
+                      animate={{ scale: 2.8, opacity: 0 }}
+                      transition={{ duration: 0.8, ease: 'easeOut' }}
+                      className="pointer-events-none absolute z-10 h-20 w-20 rounded-full border-2 border-emerald-400"
                     />
-                    Domain {spotlightCategory.number} / 07
-                  </span>
-                  <span className="rounded-full border border-zinc-800 bg-zinc-900 px-2.5 py-0.5 text-[10px] text-zinc-300">
-                    {spotlightCategory.subcategories.length} Modules
-                  </span>
-                </div>
+                    <motion.div
+                      key={`wave-2-${corePulse}`}
+                      initial={{ scale: 0.8, opacity: 0.7 }}
+                      animate={{ scale: 3.4, opacity: 0 }}
+                      transition={{ duration: 1.0, delay: 0.1, ease: 'easeOut' }}
+                      className="pointer-events-none absolute z-10 h-20 w-20 rounded-full border border-sky-400"
+                    />
+                  </>
+                )}
+                <motion.button
+                  type="button"
+                  onClick={() => setCorePulse((c) => c + 1)}
+                  whileHover={{ scale: 1.08 }}
+                  whileTap={{ scale: 0.92 }}
+                  animate={
+                    corePulse > 0
+                      ? { rotate: [0, 360], scale: [1, 1.22, 1] }
+                      : { scale: [1, 1.05, 1] }
+                  }
+                  transition={
+                    corePulse > 0
+                      ? { duration: 0.65, ease: 'easeOut' }
+                      : { duration: 3.5, repeat: Infinity, ease: 'easeInOut' }
+                  }
+                  aria-label="Animate E26 Core"
+                  className="relative z-30 flex h-20 w-20 cursor-pointer items-center justify-center rounded-2xl bg-zinc-950 text-white shadow-xl ring-1 ring-white/15 transition-shadow hover:shadow-emerald-500/25"
+                >
+                  <span className="font-heading text-xl font-bold tracking-tight">E26</span>
+                </motion.button>
 
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={spotlightCategory.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.28 }}
-                    className="relative z-10 mt-4"
-                  >
-                    <h2 className="font-heading text-xl font-bold leading-snug text-white sm:text-2xl">
-                      {spotlightCategory.title}
-                    </h2>
-                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-zinc-400 sm:text-sm">
-                      {spotlightCategory.headline}
-                    </p>
+                {/* Slow-Motion Orbiting Ring with All 7 Service Nodes */}
+                <motion.div
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
+                  className="pointer-events-none absolute inset-0 z-20"
+                >
+                  {SERVICES.map((item, idx) => {
+                    const NodeIcon = item.icon;
+                    const angleDeg = (idx * 360) / SERVICES.length - 90;
+                    const angleRad = (angleDeg * Math.PI) / 180;
+                    const radiusPct = 46;
+                    const leftPct = 50 + radiusPct * Math.cos(angleRad);
+                    const topPct = 50 + radiusPct * Math.sin(angleRad);
 
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                      {spotlightCategory.stack.slice(0, 4).map((tech) => (
-                        <span
-                          key={tech}
-                          className="rounded-lg border border-zinc-800 bg-zinc-900/90 px-2.5 py-1 font-mono text-[10px] text-zinc-300"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onSelectService(spotlightCategory.slug);
-                        window.setTimeout(() => {
-                          document
-                            .getElementById('valued-services')
-                            ?.scrollIntoView({ behavior: 'smooth' });
-                        }, 80);
-                      }}
-                      className="mt-5 inline-flex w-full items-center justify-between rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-zinc-950 transition hover:bg-green-400"
-                    >
-                      <span>Filter {spotlightCategory.shortTitle} Modules</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
-                  </motion.div>
-                </AnimatePresence>
-
-                {/* Interactive Domain Switcher Dots */}
-                <div className="relative z-10 mt-4 flex items-center justify-center gap-1.5 pt-1">
-                  {SERVICE_CATEGORIES.map((cat, idx) => {
-                    const isActiveDot = cat.id === spotlightCategory.id;
                     return (
-                      <button
-                        key={cat.id}
+                      <motion.button
+                        key={`${item.id}-${corePulse}`}
                         type="button"
-                        onClick={() => {
-                          if (activeService) onSelectService(null);
-                          setHeroDomainIdx(idx);
+                        onClick={() => scrollToService(idx)}
+                        initial={corePulse > 0 ? { scale: 1 } : false}
+                        animate={{
+                          scale: corePulse > 0 ? [1, 1.35, 1] : 1,
+                          rotate: -360,
                         }}
-                        aria-label={`Preview ${cat.shortTitle}`}
-                        className={`h-1.5 rounded-full transition-all duration-300 ${
-                          isActiveDot ? 'w-6 bg-green-400' : 'w-1.5 bg-zinc-700 hover:bg-zinc-500'
-                        }`}
-                      />
+                        transition={{
+                          scale: { duration: 0.5, delay: idx * 0.05, ease: 'easeOut' },
+                          rotate: { duration: 40, repeat: Infinity, ease: 'linear' },
+                        }}
+                        whileHover={{ scale: 1.2 }}
+                        title={item.title}
+                        style={{
+                          left: `${leftPct}%`,
+                          top: `${topPct}%`,
+                          transform: 'translate(-50%, -50%)',
+                        }}
+                        className="pointer-events-auto absolute -ml-5 -mt-5 flex h-10 w-10 items-center justify-center rounded-2xl border border-zinc-200 bg-white shadow-lg transition-colors hover:border-zinc-950"
+                      >
+                        <NodeIcon className={`h-4 w-4 ${item.accent.replace('-400', '-600')}`} />
+                      </motion.button>
                     );
                   })}
-                </div>
+                </motion.div>
               </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Continuous Floating Domain Ticker Ribbon along bottom of Hero */}
-        <div className="border-t border-zinc-200/80 bg-white/85 py-3 backdrop-blur-md">
-          <div className="animate-marquee flex items-center gap-6 px-4">
-            {[...SERVICE_CATEGORIES, ...SERVICE_CATEGORIES].map((cat, idx) => (
-              <button
-                key={`${cat.id}-${idx}`}
-                type="button"
-                onClick={() => {
-                  onSelectService(cat.slug);
-                  window.setTimeout(() => {
-                    document
-                      .getElementById('valued-services')
-                      ?.scrollIntoView({ behavior: 'smooth' });
-                  }, 80);
-                }}
-                className="group inline-flex shrink-0 items-center gap-2.5 text-xs font-semibold text-zinc-600 transition hover:text-zinc-950"
-              >
-                <span
-                  className="h-2 w-2 rounded-full transition-transform group-hover:scale-125"
-                  style={{ backgroundColor: cat.accentColor }}
-                />
-                <span className="font-mono text-[11px] text-zinc-400">{cat.number}</span>
-                <span>{cat.title}</span>
-                <span className="rounded-full bg-zinc-100 px-2 py-0.5 font-mono text-[10px] text-zinc-500">
-                  {cat.subcategories.length}
-                </span>
-              </button>
-            ))}
+            </motion.div>
           </div>
         </div>
       </section>
 
-      {/* MAIN DIRECTORY: Our Valued Services + Single-Row Horizontal Bar (All + 7 CEO Domains) + Showcase Boxes */}
-      <section
-        id="valued-services"
-        className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 sm:py-20 lg:px-14"
-      >
-        {/* Heading */}
-        <div className="mb-8 border-b border-zinc-200 pb-7">
-          <p className="font-mono text-xs font-semibold uppercase tracking-widest text-green-600">
-            IT &amp; Digital Services Directory
+      {/* Dark Statement Banner */}
+      <section className="relative overflow-hidden bg-zinc-950 py-20 text-white sm:py-24">
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-emerald-500/10 via-transparent to-sky-500/10" />
+        <div className="relative mx-auto flex max-w-7xl flex-col justify-between gap-10 px-5 sm:px-8 lg:flex-row lg:items-center lg:px-12">
+          <p className="max-w-2xl font-heading text-3xl font-semibold leading-snug tracking-tight text-zinc-100 sm:text-4xl lg:text-[2.5rem]">
+            Not Mere Services — It&apos;s A Complete Digital Ecosystem For Your Business.
           </p>
-          <h2 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-zinc-950 sm:text-5xl">
-            Our Valued Services
-          </h2>
-          <p className="mt-3 max-w-2xl text-sm text-zinc-600 sm:text-base">
-            Filter horizontally across all 7 service categories or click any showcase box to explore deliverables and get started.
-          </p>
+          <div className="grid grid-cols-3 gap-8 border-t border-zinc-800 pt-8 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0">
+            <div>
+              <p className="font-heading text-3xl font-bold text-emerald-400 sm:text-4xl lg:text-5xl">
+                <CountUpNumber target={7} padZero />
+              </p>
+              <p className="mt-1.5 text-sm text-zinc-300">Core Practices</p>
+            </div>
+            <div>
+              <p className="font-heading text-3xl font-bold text-sky-400 sm:text-4xl lg:text-5xl">
+                <CountUpNumber target={100} suffix="+" />
+              </p>
+              <p className="mt-1.5 text-sm text-zinc-300">Systems Shipped</p>
+            </div>
+            <div>
+              <p className="font-heading text-3xl font-bold text-violet-400 sm:text-4xl lg:text-5xl">
+                <CountUpNumber target={24} suffix="/7" />
+              </p>
+              <p className="mt-1.5 text-sm text-zinc-300">Active Support</p>
+            </div>
+          </div>
         </div>
+      </section>
 
-        {/* ENLARGED HORIZONTAL FILTER BAR: "All" + 7 Full Official Service Category Names */}
-        <div
-          aria-label="Service Categories"
-          className="mb-12 rounded-3xl border border-zinc-200 bg-zinc-50/95 p-3 shadow-sm"
-        >
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* All Button */}
-            <button
-              type="button"
-              onClick={() => onSelectService(null)}
-              className={`relative inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-semibold transition-colors ${
-                activeService === null
-                  ? 'text-white'
-                  : 'bg-white text-zinc-800 hover:bg-zinc-100'
-              }`}
-            >
-              {activeService === null && (
-                <motion.span
-                  layoutId="e26-active-filter-pill"
-                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                  className="absolute inset-0 rounded-2xl bg-zinc-950 shadow-md shadow-zinc-900/15"
-                />
-              )}
-              <LayoutGrid
-                className={`relative z-10 h-4 w-4 ${
-                  activeService === null ? 'text-green-400' : 'text-zinc-500'
-                }`}
-              />
-              <span className="relative z-10">All</span>
-              <span
-                className={`relative z-10 rounded-full px-2.5 py-0.5 font-mono text-xs ${
-                  activeService === null
-                    ? 'bg-zinc-800 text-green-400'
-                    : 'bg-zinc-100 text-zinc-500'
-                }`}
-              >
-                {totalSubcategories}
-              </span>
-            </button>
+      {/* Split-Screen Sticky Scroll Section */}
+      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-12">
+        <div className="flex flex-col gap-12 lg:flex-row lg:items-start lg:gap-16">
+          {/* Left Column: Scrolling Services List */}
+          <div className="w-full space-y-20 lg:w-1/2 lg:space-y-32 lg:py-10">
+            {SERVICES.map((service, index) => {
+              const Icon = service.icon;
+              const isActive = index === activeIndex;
 
-            <div className="mx-0.5 hidden h-6 w-px bg-zinc-200 sm:block" />
-
-            {/* 7 Official Categories with Full Names */}
-            {SERVICE_CATEGORIES.map((service) => {
-              const isSelected = activeService?.slug === service.slug;
               return (
-                <button
+                <motion.div
                   key={service.id}
-                  type="button"
-                  onClick={() => onSelectService(service.slug)}
-                  className={`relative inline-flex items-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold transition-colors ${
-                    isSelected
-                      ? 'text-white'
-                      : 'bg-white/80 text-zinc-700 hover:bg-white hover:text-zinc-950 hover:shadow-sm'
+                  ref={(el) => {
+                    itemRefs.current[index] = el;
+                  }}
+                  initial={{ opacity: 0, y: 32 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.45, ease: 'easeOut' }}
+                  className={`transition-opacity duration-300 ${
+                    isActive ? 'opacity-100' : 'opacity-65 hover:opacity-100'
                   }`}
                 >
-                  {isSelected && (
-                    <motion.span
-                      layoutId="e26-active-filter-pill"
-                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                      className="absolute inset-0 rounded-2xl bg-zinc-950 shadow-md shadow-zinc-900/15"
-                    />
-                  )}
-                  <span
-                    className="relative z-10 h-2.5 w-2.5 shrink-0 rounded-full"
-                    style={{ backgroundColor: service.accentColor }}
-                  />
-                  <span className="relative z-10">{service.title}</span>
-                </button>
+                  <div className="mb-5 flex items-center gap-3.5">
+                    <div
+                      className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-950 text-white shadow-sm`}
+                    >
+                      <Icon className={`h-6 w-6 ${service.accent}`} />
+                    </div>
+                    <span className="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-400">
+                      Service {service.number}
+                    </span>
+                  </div>
+
+                  <h2 className="font-heading text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl">
+                    {service.title}
+                  </h2>
+
+                  <p className="mt-4 text-base leading-relaxed text-zinc-600">
+                    {service.description}
+                  </p>
+
+                  {/* Sub-services 2-column list */}
+                  <ul className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {service.subServices.map((sub) => (
+                      <li
+                        key={sub}
+                        className="flex items-center gap-2 text-sm font-medium text-zinc-700"
+                      >
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-green-500" />
+                        <span>{sub}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-8">
+                    <button
+                      type="button"
+                      onClick={() => onSelectService(service.id)}
+                      className="inline-flex items-center gap-2 rounded-full border border-zinc-950 bg-white px-6 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-950 hover:text-white"
+                    >
+                      <span>Explore</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                </motion.div>
               );
             })}
           </div>
-        </div>
 
-        {/* FULL-WIDTH SHOWCASE BOXES AREA */}
-        <div
-          ref={showcaseGridRef}
-          key={activeService ? activeService.slug : 'all-services'}
-          className="space-y-14"
-        >
-          {/* Selected Service Overview Banner */}
-          {activeService && (
-            <div className="e26-srv-banner rounded-3xl border border-zinc-200 bg-zinc-50/80 p-7 sm:p-9">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-zinc-700">
-                  <span
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{ backgroundColor: activeService.accentColor }}
-                  />
-                  {activeService.number} · {activeService.title}
-                </span>
-                <span className="rounded-full border border-zinc-200 bg-white px-3.5 py-1 font-mono text-xs text-zinc-600">
-                  Timeline: {activeService.timelineEstimate}
-                </span>
-              </div>
+          {/* Right Column: Sticky Dynamic Visual Showcase */}
+          <div className="hidden lg:sticky lg:top-28 lg:block lg:w-1/2">
+            <motion.div
+              animate={{ y: [0, -8, 0] }}
+              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+              className="relative h-[520px] w-full overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-8 text-white shadow-2xl"
+            >
+              {/* Subtle background glow */}
+              <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-green-500/10 blur-3xl" />
 
-              <h3 className="mt-4 font-heading text-2xl font-semibold tracking-tight text-zinc-950 sm:text-3xl">
-                {activeService.headline}
-              </h3>
-
-              <p className="mt-3 max-w-4xl text-sm leading-relaxed text-zinc-600 sm:text-base">
-                {activeService.visionOverview}
-              </p>
-
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-zinc-200/80 pt-5">
-                <div className="flex flex-wrap gap-2">
-                  {activeService.stack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="rounded-full border border-zinc-200 bg-white px-3.5 py-1 font-mono text-xs text-zinc-700"
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeService.id}
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -18 }}
+                  transition={{ duration: 0.28, ease: 'easeOut' }}
+                  className="relative z-10 flex h-full flex-col justify-between"
+                >
+                  {/* Top Row: Number & Icon */}
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <span className="font-mono text-xs uppercase tracking-widest text-zinc-400">
+                        {activeService.number} / 07
+                      </span>
+                      <p className={`mt-1 text-sm font-semibold ${activeService.accent}`}>
+                        {activeService.tagline}
+                      </p>
+                    </div>
+                    <div
+                      className={`flex h-14 w-14 items-center justify-center rounded-2xl border ${activeService.accentBorder} ${activeService.accentBg}`}
                     >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
+                      <ActiveIcon className={`h-7 w-7 ${activeService.accent}`} />
+                    </div>
+                  </div>
 
-                {relatedStudy && (
-                  <button
-                    type="button"
-                    onClick={() => onSelectCaseStudy(relatedStudy)}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-green-700 underline-offset-4 hover:underline sm:text-sm"
-                  >
-                    Proof: {relatedStudy.client} ({relatedStudy.metricValue}{' '}
-                    {relatedStudy.metricLabel})
-                    <ArrowUpRight className="h-4 w-4" />
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
+                  {/* Center: Bold Title & Tech Highlights */}
+                  <div className="my-auto py-6">
+                    <h3 className="font-heading text-3xl font-bold leading-tight tracking-tight text-white xl:text-4xl">
+                      {activeService.title}
+                    </h3>
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {activeService.highlights.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full border border-zinc-800 bg-zinc-900/90 px-3.5 py-1.5 font-mono text-xs text-zinc-300"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
 
-          {/* Showcase Cards Grid */}
-          {visibleCategories.map((category) => (
-            <div key={category.id} className="e26-cat-section">
-              {!activeService && (
-                <div className="mb-6">
-                  <div className="e26-cat-head flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <span
-                        className="h-3 w-3 rounded-full"
-                        style={{ backgroundColor: category.accentColor }}
-                      />
-                      <h3 className="font-heading text-2xl font-semibold tracking-tight text-zinc-950 sm:text-3xl">
-                        {category.title}
-                      </h3>
+                  {/* Bottom: 3 Key Stats + Stepper Dots */}
+                  <div className="space-y-6">
+                    <div className="grid grid-cols-3 gap-4 border-t border-zinc-800/80 pt-6">
+                      {activeService.stats.map((stat) => (
+                        <div key={stat.label}>
+                          <p className={`font-heading text-2xl font-bold ${activeService.accent}`}>
+                            {stat.value}
+                          </p>
+                          <p className="mt-0.5 text-xs text-zinc-400">{stat.label}</p>
+                        </div>
+                      ))}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => onSelectService(category.slug)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-4 py-2 text-xs font-semibold text-zinc-800 transition hover:border-zinc-950 hover:bg-zinc-950 hover:text-white"
-                    >
-                      Focus {category.shortTitle}
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
+                    {/* Interactive Stepper */}
+                    <div className="flex items-center justify-between border-t border-zinc-900 pt-4">
+                      <div className="flex items-center gap-2">
+                        {SERVICES.map((s, idx) => (
+                          <button
+                            key={s.id}
+                            type="button"
+                            onClick={() => scrollToService(idx)}
+                            aria-label={`Jump to ${s.title}`}
+                            className={`h-2 rounded-full transition-all ${
+                              idx === activeIndex
+                                ? 'w-7 bg-green-500'
+                                : 'w-2 bg-zinc-700 hover:bg-zinc-500'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onSelectService(activeService.id)}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-300 transition hover:text-white"
+                      >
+                        <span>Start a Build</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 text-green-400" />
+                      </button>
+                    </div>
                   </div>
-                  <div
-                    className="e26-cat-divider mt-3 h-[2px] w-full rounded-full opacity-35"
-                    style={{
-                      background: `linear-gradient(90deg, ${category.accentColor}, transparent 75%)`,
-                    }}
-                  />
-                </div>
-              )}
-
-              <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
-                {category.subcategories.map((sub, idx) =>
-                  renderSubcategoryBox(sub, idx, category)
-                )}
-              </div>
-            </div>
-          ))}
+                </motion.div>
+              </AnimatePresence>
+            </motion.div>
+          </div>
         </div>
       </section>
-
-      {/* Lightweight Subcategory Detail Modal when clicking any showcase card */}
-      <AnimatePresence>
-        {selectedSubcategory && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-            onClick={() => setSelectedSubcategory(null)}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-zinc-200 bg-white p-7 shadow-2xl"
-            >
-              <button
-                type="button"
-                onClick={() => setSelectedSubcategory(null)}
-                aria-label="Close service details"
-                className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full bg-zinc-100 text-zinc-700 transition hover:bg-zinc-950 hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
-
-              <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-zinc-500">
-                <span
-                  className="h-2.5 w-2.5 rounded-full"
-                  style={{ backgroundColor: selectedSubcategory.category.accentColor }}
-                />
-                {selectedSubcategory.category.title}
-              </span>
-
-              <h3 className="mt-3 pr-8 font-heading text-2xl font-semibold text-zinc-950">
-                {selectedSubcategory.subcategory.title}
-              </h3>
-
-              <p className="mt-3 text-sm leading-relaxed text-zinc-600 sm:text-base">
-                {selectedSubcategory.subcategory.description}
-              </p>
-
-              <div className="mt-5 flex flex-wrap gap-2">
-                {selectedSubcategory.subcategory.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 font-mono text-xs text-zinc-700"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-
-              <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-zinc-100 pt-5">
-                <a
-                  href={`https://wa.me/918495901407?text=${encodeURIComponent(
-                    `Hi E26 Media! I'd like to discuss ${selectedSubcategory.category.title} — ${selectedSubcategory.subcategory.title}.`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-zinc-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-600"
-                >
-                  <Rocket className="h-4 w-4 text-green-400" />
-                  Enquire on WhatsApp
-                  <ArrowUpRight className="h-4 w-4" />
-                </a>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const slug = selectedSubcategory.category.slug;
-                    setSelectedSubcategory(null);
-                    onSelectService(slug);
-                  }}
-                  className="rounded-xl border border-zinc-200 px-4 py-3 text-sm font-semibold text-zinc-700 transition hover:border-zinc-950 hover:text-zinc-950"
-                >
-                  View Category
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 };

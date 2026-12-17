@@ -19,7 +19,7 @@ interface OfferingCard {
   tiltDeg: number;
   color: string;
   studyId: string;
-  glyph: 'web' | 'erp' | 'mobile' | 'ai' | 'cloud' | 'design' | 'growth';
+  glyph: 'web' | 'erp' | 'mobile' | 'ai' | 'cloud' | 'design' | 'growth' | 'security';
 }
 
 const ROW_1_CARDS: OfferingCard[] = [
@@ -96,6 +96,16 @@ const ROW_2_CARDS: OfferingCard[] = [
     studyId: 'almirath-brightleaf',
     glyph: 'growth',
   },
+  {
+    id: 'cyber-security',
+    title: 'Cyber Security',
+    description:
+      'End-to-end security audits, penetration testing, and hardened cloud architectures to protect your applications and customer data.',
+    tiltDeg: 1.0,
+    color: '#ef4444',
+    studyId: 'alfiya-webapp',
+    glyph: 'security',
+  },
 ];
 
 const GeometricGlyph: React.FC<{ glyph: OfferingCard['glyph']; color: string }> = ({
@@ -155,6 +165,19 @@ const GeometricGlyph: React.FC<{ glyph: OfferingCard['glyph']; color: string }> 
         <svg viewBox="0 0 48 48" className="h-14 w-14" aria-hidden="true">
           <polygon points="24,6 38,14 38,34 24,42 10,34 10,14" fill="none" stroke={color} strokeWidth="6" />
           <circle cx="24" cy="24" r="5" fill={color} />
+        </svg>
+      );
+    case 'security':
+      return (
+        <svg viewBox="0 0 48 48" className="h-14 w-14" aria-hidden="true">
+          <path
+            d="M24 6 L39 12 V24 C39 33 32 39.5 24 42 C16 39.5 9 33 9 24 V12 L24 6 Z"
+            fill="none"
+            stroke={color}
+            strokeWidth="5"
+            strokeLinejoin="round"
+          />
+          <circle cx="24" cy="23" r="4.5" fill={color} />
         </svg>
       );
   }
@@ -352,7 +375,7 @@ export const WhatWeDeliverSection: React.FC<WhatWeDeliverSectionProps> = ({
     <section
       ref={sectionRef}
       id="what-we-deliver"
-      className="relative w-full px-5 pb-28 sm:px-8 lg:px-12"
+      className="relative z-30 w-full rounded-t-[2rem] bg-white px-5 pb-28 shadow-[0_-20px_50px_rgba(0,0,0,0.35)] sm:px-8 lg:px-12"
     >
       {/* SCROLL BEAT 1: Clean Intro Screen (What We Deliver + Subtitle) */}
       <div className="flex min-h-[58vh] w-full items-start justify-center pb-12 pt-24 sm:pt-32">
@@ -387,9 +410,9 @@ export const WhatWeDeliverSection: React.FC<WhatWeDeliverSectionProps> = ({
       {/* SCROLL BEAT 3: 3 Large Centered Tilted Floating Cards */}
       <div
         ref={row2Ref}
-        className="mx-auto flex w-full max-w-6xl items-center justify-center pt-4"
+        className="mx-auto flex w-full max-w-[92rem] items-center justify-center pt-4"
       >
-        <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {ROW_2_CARDS.map((card, index) => renderCard(card, index + ROW_1_CARDS.length))}
         </div>
       </div>

@@ -1,8 +1,8 @@
-import React, { useRef } from 'react';
-import { motion, useScroll, useTransform, MotionValue } from 'framer-motion';
-import { Search, CheckCircle2, ArrowUpRight } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { motion, useScroll, useTransform, MotionValue, AnimatePresence } from 'framer-motion';
+import { ArrowUpRight, Grid, X } from 'lucide-react';
 
-interface StackCardData {
+interface ProjectData {
   id: string;
   brand: string;
   brandTag: string;
@@ -11,25 +11,37 @@ interface StackCardData {
   highlightText: string;
   highlightColor: string;
   headlineAfter: string;
-  image?: string;
-  bgClass: string;
-  isSeoCard?: boolean;
-  liveUrl?: string;
+  image: string;
+  fallbackImage: string;
+  liveUrl: string;
 }
 
-// Easily swap any image path or copy here later
-const STACK_CARDS: StackCardData[] = [
+const PROJECTS: ProjectData[] = [
   {
-    id: 'mmart',
-    brand: 'MMART',
-    brandTag: 'POS & ERP',
-    topHook: 'What Happens When You Replace Spreadsheets With Real-Time Billing & Stock Sync.',
-    headlineBefore: 'Turning Manual Checkout Into a',
-    highlightText: '3.2x Faster',
+    id: 'lamiya-alkhaleej',
+    brand: 'Lamiya Alkhaleej',
+    brandTag: 'Corporate & Trading',
+    topHook: 'Enterprise Digital Presence Built for Regional Scale & High-Trust B2B Inquiries.',
+    headlineBefore: 'Elevating Gulf Commerce With',
+    highlightText: '180ms Speed',
     highlightColor: 'bg-emerald-500 text-zinc-950',
-    headlineAfter: 'Retail POS & Inventory Engine.',
-    image: '/images/work_mmart.jpg',
-    bgClass: 'bg-zinc-950',
+    headlineAfter: '& Seamless B2B Discovery.',
+    image: 'https://image.thum.io/get/width/1200/crop/800/https://www.lamiyaalkhaleej.com/',
+    fallbackImage: '/images/projects.jpg',
+    liveUrl: 'https://www.lamiyaalkhaleej.com/',
+  },
+  {
+    id: 'abrar-caterers',
+    brand: 'Abrar Caterers',
+    brandTag: 'Hospitality & Events',
+    topHook: 'High-Converting Event & Catering Showcase With Instant Inquiry Workflows.',
+    headlineBefore: 'Turning Event Searches Into',
+    highlightText: '+140% Leads',
+    highlightColor: 'bg-amber-400 text-zinc-950',
+    headlineAfter: 'With Instant Booking Flows.',
+    image: 'https://image.thum.io/get/width/1200/crop/800/https://www.abrarcaterers.com/',
+    fallbackImage: '/images/projects.jpg',
+    liveUrl: 'https://www.abrarcaterers.com/',
   },
   {
     id: 'floriva',
@@ -41,25 +53,12 @@ const STACK_CARDS: StackCardData[] = [
     highlightColor: 'bg-rose-500 text-white',
     headlineAfter: 'Across Australia & WhatsApp.',
     image: '/images/work_floriva.jpg',
-    bgClass: 'bg-zinc-950',
-    liveUrl: 'https://florivagifts.com/',
-  },
-  {
-    id: 'cleanpro-seo',
-    brand: 'CleanPro & Abrar',
-    brandTag: 'Web + SEO',
-    topHook: 'Clean React Architecture. Technical SEO Baked In. Verified Leads From Day One.',
-    headlineBefore: 'How We Helped Clients Rank',
-    highlightText: 'Rank #1',
-    highlightColor: 'bg-amber-400 text-zinc-950',
-    headlineAfter: 'With +140% Lead Conversion.',
-    bgClass: 'bg-gradient-to-br from-[#230b59] via-[#2e1065] to-[#17093b]',
-    isSeoCard: true,
-    liveUrl: 'https://cleanpro-seven.vercel.app',
+    fallbackImage: '/images/work_floriva.jpg',
+    liveUrl: 'https://florivagifts.com/country/australia',
   },
   {
     id: 'tawakkal',
-    brand: 'Tawakkal App',
+    brand: 'Tawakkal Muslim',
     brandTag: 'Android · Google Play',
     topHook: 'Built for Daily Reliability. API-Synced. Live on Google Play Store.',
     headlineBefore: 'Engineering Mobile Apps With',
@@ -67,32 +66,65 @@ const STACK_CARDS: StackCardData[] = [
     highlightColor: 'bg-sky-400 text-zinc-950',
     headlineAfter: 'Crash-Free Daily Performance.',
     image: '/images/work_tawakkal.jpg',
-    bgClass: 'bg-zinc-950',
+    fallbackImage: '/images/work_tawakkal.jpg',
     liveUrl: 'https://play.google.com/store/apps/details?id=com.tawakkalmuslim',
   },
   {
-    id: 'enterprise',
-    brand: 'E26 Studio',
-    brandTag: 'Custom Software',
-    topHook: 'Lamiya Alkhaleej · Alfiya · Layan Products · Al Mirath UAE.',
-    headlineBefore: 'From Leads to Revenue:',
-    highlightText: '180ms Speed',
+    id: 'brightleaf',
+    brand: 'Brightleaf',
+    brandTag: 'Brand & Web Platform',
+    topHook: 'Modern Digital Architecture Designed for Clarity, Speed & Conversion.',
+    headlineBefore: 'Crafting High-Impact',
+    highlightText: 'Digital Experiences',
+    highlightColor: 'bg-lime-400 text-zinc-950',
+    headlineAfter: 'That Scale Effortlessly.',
+    image: 'https://image.thum.io/get/width/1200/crop/800/https://brightleaf.com/',
+    fallbackImage: '/images/projects.jpg',
+    liveUrl: 'https://brightleaf.com/',
+  },
+  {
+    id: 'almirath',
+    brand: 'Al Mirath UAE',
+    brandTag: 'UAE Enterprise',
+    topHook: 'Tailored Digital Flagship Built for the UAE Market With Precision & Performance.',
+    headlineBefore: 'Delivering UAE-Ready',
+    highlightText: '320% ROI',
     highlightColor: 'bg-green-500 text-zinc-950',
-    headlineAfter: '& 320% ROI-Focused Systems.',
-    image: '/images/projects.jpg',
-    bgClass: 'bg-zinc-950',
-    liveUrl: 'https://www.e26media.com/portfolio',
+    headlineAfter: 'Focused Web Systems.',
+    image: 'https://image.thum.io/get/width/1200/crop/800/https://www.almirath.ae/',
+    fallbackImage: '/images/projects.jpg',
+    liveUrl: 'https://www.almirath.ae/',
+  },
+  {
+    id: 'cleanpro',
+    brand: 'CleanPro',
+    brandTag: 'Web + SEO',
+    topHook: 'Clean React Architecture. Technical SEO Baked In. Verified Leads From Day One.',
+    headlineBefore: 'How CleanPro Achieved',
+    highlightText: 'Rank #1',
+    highlightColor: 'bg-violet-400 text-zinc-950',
+    headlineAfter: 'With Instant Service Booking.',
+    image: 'https://image.thum.io/get/width/1200/crop/800/https://cleanpro-seven.vercel.app/',
+    fallbackImage: '/images/projects.jpg',
+    liveUrl: 'https://cleanpro-seven.vercel.app/',
   },
 ];
 
 interface StackedCardProps {
-  card: StackCardData;
+  card: ProjectData;
   index: number;
   total: number;
   progress: MotionValue<number>;
+  onExploreClick: () => void;
 }
 
-const StackedCard: React.FC<StackedCardProps> = ({ card, index, total, progress }) => {
+const StackedCard: React.FC<StackedCardProps> = ({
+  card,
+  index,
+  total,
+  progress,
+  onExploreClick,
+}) => {
   const start = index / total;
   const end = Math.min(1, (index + 1.2) / total);
   const scale = useTransform(progress, [start, end], [1, 0.93]);
@@ -105,19 +137,20 @@ const StackedCard: React.FC<StackedCardProps> = ({ card, index, total, progress 
     >
       <motion.div
         style={{ scale }}
-        className={`relative h-[82vh] min-h-[540px] max-h-[820px] w-full max-w-[96vw] overflow-hidden rounded-[26px] ${card.bgClass} text-white shadow-[0_24px_70px_rgba(0,0,0,0.28)] sm:max-w-[94vw]`}
+        className="relative h-[82vh] min-h-[540px] max-h-[820px] w-full max-w-[96vw] overflow-hidden rounded-[26px] bg-zinc-950 text-white shadow-[0_24px_70px_rgba(0,0,0,0.28)] sm:max-w-[94vw]"
       >
-        {/* Background Image (if provided) */}
-        {card.image && (
-          <>
-            <img
-              src={card.image}
-              alt={`${card.brand} case study`}
-              className="absolute inset-0 h-full w-full object-cover object-center"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-black/15" />
-          </>
-        )}
+        <img
+          src={card.image}
+          alt={`${card.brand} case study`}
+          onError={(e) => {
+            const target = e.currentTarget;
+            if (target.src !== window.location.origin + card.fallbackImage) {
+              target.src = card.fallbackImage;
+            }
+          }}
+          className="absolute inset-0 h-full w-full object-cover object-top"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-black/15" />
 
         {/* Top Frosted Header Strip inside Card */}
         <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-6 py-4 backdrop-blur-md sm:px-10">
@@ -137,71 +170,32 @@ const StackedCard: React.FC<StackedCardProps> = ({ card, index, total, progress 
 
         {/* Main Card Body */}
         <div className="relative z-20 flex h-[calc(100%-64px)] flex-col justify-between p-6 sm:p-12">
-          {card.isSeoCard ? (
-            /* Special Vibrant SEO Rank #1 Card Layout */
-            <div className="my-auto grid w-full items-center gap-8 lg:grid-cols-12">
-              <div className="space-y-4 lg:col-span-5">
-                <h3 className="font-heading text-3xl font-semibold leading-[1.1] tracking-tight text-white sm:text-5xl">
-                  {card.headlineBefore}{' '}
-                  <span className={`inline-block rounded-lg px-3 py-0.5 font-bold ${card.highlightColor}`}>
-                    {card.highlightText}
-                  </span>{' '}
-                  {card.headlineAfter}
-                </h3>
-              </div>
-
-              {/* Clean Mock Google Search #1 Card */}
-              <div className="lg:col-span-7">
-                <div className="overflow-hidden rounded-2xl bg-white p-5 text-zinc-900 shadow-2xl sm:p-7">
-                  <div className="flex items-center gap-2.5 rounded-full border border-zinc-200 bg-zinc-50 px-4 py-2.5">
-                    <Search className="h-4 w-4 text-violet-600" />
-                    <span className="text-xs font-medium text-zinc-700 sm:text-sm">
-                      best home &amp; commercial services platform karnataka
-                    </span>
-                  </div>
-
-                  <div className="mt-5 rounded-xl border border-violet-100 bg-violet-50/50 p-4 sm:p-5">
-                    <p className="font-mono text-[11px] text-zinc-500">
-                      cleanpro-seven.vercel.app › services
-                    </p>
-                    <p className="mt-1 font-heading text-lg font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-4 sm:text-2xl">
-                      1. CleanPro &amp; Abrar Caterers — Instant Booking &amp; #1 Local Search
-                    </p>
-                    <div className="mt-3 flex flex-wrap gap-3 font-mono text-[11px] text-emerald-700">
-                      <span className="inline-flex items-center gap-1">
-                        <CheckCircle2 className="h-3.5 w-3.5" /> 180ms Edge Load
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <CheckCircle2 className="h-3.5 w-3.5" /> +140% Inbound Leads
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <CheckCircle2 className="h-3.5 w-3.5" /> 320% ROI Focus
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ) : (
-            /* Standard Photographic Case Study Banner Layout */
-            <div className="my-auto max-w-2xl space-y-5">
-              <h3 className="font-heading text-3xl font-semibold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]">
-                {card.headlineBefore}{' '}
-                <span className={`my-1 inline-block rounded-lg px-3 py-0.5 font-bold ${card.highlightColor}`}>
-                  {card.highlightText}
-                </span>{' '}
-                {card.headlineAfter}
-              </h3>
-            </div>
-          )}
+          <div className="my-auto max-w-2xl space-y-5">
+            <h3 className="font-heading text-3xl font-semibold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]">
+              {card.headlineBefore}{' '}
+              <span className={`my-1 inline-block rounded-lg px-3 py-0.5 font-bold ${card.highlightColor}`}>
+                {card.highlightText}
+              </span>{' '}
+              {card.headlineAfter}
+            </h3>
+          </div>
 
           {/* Bottom Bar inside Card */}
-          <div className="flex items-center justify-between pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             <span className="font-mono text-xs text-zinc-400">
               0{index + 1} / 0{total} · E26 MEDIA CASE STUDY
             </span>
 
-            {card.liveUrl && (
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={onExploreClick}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white px-4 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-zinc-200"
+              >
+                <Grid className="h-3.5 w-3.5" />
+                Explore Projects ({total})
+              </button>
+
               <a
                 href={card.liveUrl}
                 target="_blank"
@@ -210,7 +204,7 @@ const StackedCard: React.FC<StackedCardProps> = ({ card, index, total, progress 
               >
                 View Live <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
-            )}
+            </div>
           </div>
         </div>
 
@@ -232,6 +226,7 @@ export const FeaturedWorkStackSection: React.FC<FeaturedWorkStackSectionProps> =
   darkBg = false,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [showAllModal, setShowAllModal] = useState(false);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -248,10 +243,18 @@ export const FeaturedWorkStackSection: React.FC<FeaturedWorkStackSectionProps> =
     >
       {/* Clean Centered Section Header */}
       <div className="mx-auto mb-8 max-w-4xl px-6 text-center sm:mb-10">
-        <h2 className="font-heading text-4xl font-medium tracking-tight text-zinc-950 sm:text-5xl lg:text-6xl">
+        <h2
+          className={`font-heading text-4xl font-medium tracking-tight sm:text-5xl lg:text-6xl ${
+            darkBg ? 'text-white' : 'text-zinc-950'
+          }`}
+        >
           Software You&apos;ll Notice
         </h2>
-        <p className="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg lg:text-xl">
+        <p
+          className={`mx-auto mt-3 max-w-2xl text-base leading-relaxed sm:text-lg lg:text-xl ${
+            darkBg ? 'text-zinc-400' : 'text-zinc-600'
+          }`}
+        >
           Interfaces that convert. Code that stays fast.
           <br />
           Systems that move your business forward.
@@ -260,16 +263,103 @@ export const FeaturedWorkStackSection: React.FC<FeaturedWorkStackSectionProps> =
 
       {/* Stacking Cards Scroll Track */}
       <div className="mx-auto flex flex-col gap-12 px-2 sm:gap-16 sm:px-4">
-        {STACK_CARDS.map((card, idx) => (
+        {PROJECTS.map((card, idx) => (
           <StackedCard
             key={card.id}
             card={card}
             index={idx}
-            total={STACK_CARDS.length}
+            total={PROJECTS.length}
             progress={scrollYProgress}
+            onExploreClick={() => setShowAllModal(true)}
           />
         ))}
       </div>
+
+      {/* Explore All Projects Modal */}
+      <AnimatePresence>
+        {showAllModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md sm:p-6"
+            onClick={() => setShowAllModal(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.96, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.96, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-h-[90vh] w-full max-w-6xl overflow-y-auto rounded-3xl border border-zinc-800 bg-zinc-950 p-6 text-white shadow-2xl sm:p-8"
+            >
+              <div className="mb-6 flex items-center justify-between border-b border-zinc-800 pb-4">
+                <div>
+                  <h3 className="font-heading text-2xl font-semibold text-white sm:text-3xl">
+                    All Featured Projects
+                  </h3>
+                  <p className="mt-1 text-sm text-zinc-400">
+                    Explore all 7 live client builds by E26 Media.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAllModal(false)}
+                  aria-label="Close modal"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900 text-zinc-300 transition hover:bg-white hover:text-zinc-950"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {PROJECTS.map((project) => (
+                  <div
+                    key={project.id}
+                    className="group overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/60 transition hover:border-zinc-600"
+                  >
+                    <div className="relative h-48 w-full overflow-hidden bg-zinc-900">
+                      <img
+                        src={project.image}
+                        alt={`${project.brand} preview`}
+                        onError={(e) => {
+                          const target = e.currentTarget;
+                          if (target.src !== window.location.origin + project.fallbackImage) {
+                            target.src = project.fallbackImage;
+                          }
+                        }}
+                        className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-105"
+                      />
+                      <span className="absolute left-3 top-3 rounded-full border border-white/20 bg-black/60 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-200 backdrop-blur">
+                        {project.brandTag}
+                      </span>
+                    </div>
+
+                    <div className="p-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <h4 className="font-heading text-lg font-semibold text-white">
+                          {project.brand}
+                        </h4>
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-full border border-zinc-700 px-2.5 py-1 text-[11px] font-medium text-zinc-200 transition hover:border-green-400 hover:bg-green-500 hover:text-zinc-950"
+                        >
+                          Live <ArrowUpRight className="h-3 w-3" />
+                        </a>
+                      </div>
+                      <p className="mt-2 line-clamp-2 text-xs text-zinc-400">
+                        {project.topHook}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 };

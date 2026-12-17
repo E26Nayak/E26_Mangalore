@@ -157,7 +157,7 @@ export const TrainingNavbar: React.FC<TrainingNavbarProps> = ({
               onClick={() => onSelectSection('about')}
               className={navLinkClass(activeSection === 'about' && !activeSchool)}
             >
-              About
+              Home
             </button>
 
             {/* Schools Dropdown */}
@@ -174,7 +174,7 @@ export const TrainingNavbar: React.FC<TrainingNavbarProps> = ({
                 onClick={() => setSchoolsOpen((prev) => !prev)}
                 className={navLinkClass(Boolean(activeSchool) || activeSection === 'schools' || schoolsOpen)}
               >
-                <span>Schools</span>
+                <span>Courses</span>
                 <ChevronDown
                   className={`h-3.5 w-3.5 transition-transform duration-200 ${
                     schoolsOpen ? 'rotate-180' : ''
@@ -259,7 +259,21 @@ export const TrainingNavbar: React.FC<TrainingNavbarProps> = ({
 
             <button
               type="button"
-              onClick={() => onSelectSection('success-story')}
+              onClick={() => {
+                window.location.hash = '#/careers/training/tech';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={navLinkClass(false)}
+            >
+              Projects
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                window.location.hash = '#/success-story';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
               className={navLinkClass(activeSection === 'success-story' && !activeSchool)}
             >
               Success Story
@@ -267,10 +281,13 @@ export const TrainingNavbar: React.FC<TrainingNavbarProps> = ({
 
             <button
               type="button"
-              onClick={() => onSelectSection('blogs')}
+              onClick={() => {
+                window.location.hash = '#/blogs';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
               className={navLinkClass(activeSection === 'blogs' && !activeSchool)}
             >
-              Blogs
+              Blog
             </button>
           </nav>
 
