@@ -9,8 +9,10 @@ import {
   Code2,
   Compass,
   GraduationCap,
+  Mail,
   MapPin,
   MessageCircle,
+  Phone,
   Sparkles,
   Users,
   X,
@@ -316,9 +318,9 @@ export const CareersPage: React.FC<CareersPageProps> = ({
   };
 
   return (
-    <div ref={pageRef} className="min-h-screen bg-white pt-16 text-zinc-950">
+    <div ref={pageRef} className="min-h-screen bg-white bg-arch-grid pt-16 text-zinc-950">
       {/* 1. HERO + FLOATING PIPELINE STAGE + 3 CORE PILLARS (Training, Internship, Hiring) */}
-      <section className="bg-arch-grid relative overflow-hidden border-b border-zinc-200 px-5 pb-20 pt-14 sm:px-8 lg:px-12">
+      <section className="relative overflow-hidden border-b border-zinc-200 px-5 pb-20 pt-14 sm:px-8 lg:px-12">
         {/* Ambient Background Glow Orbs */}
         <div className="e26-cr-orb-a pointer-events-none absolute -right-24 -top-20 h-96 w-96 rounded-full bg-indigo-500/15 blur-3xl" />
         <div className="e26-cr-orb-b pointer-events-none absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-green-400/15 blur-3xl" />
@@ -676,7 +678,7 @@ export const CareersPage: React.FC<CareersPageProps> = ({
       {/* 3. SUBTITLE 02: TRAINING + INTERNSHIP TRACKS (OFFICIAL 10 SPECIALISATIONS) */}
       <section
         id="careers-internship"
-        className="e26-cr-section scroll-mt-20 border-t border-zinc-200 bg-zinc-50/70 px-5 py-20 sm:px-8 lg:px-12"
+        className="e26-cr-section scroll-mt-20 border-t border-zinc-200 px-5 py-20 sm:px-8 lg:px-12"
       >
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -830,24 +832,57 @@ export const CareersPage: React.FC<CareersPageProps> = ({
           </div>
 
           {/* Official Admissions & Contact Strip */}
-          <div className="mt-10 flex flex-col justify-between gap-4 rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm md:flex-row md:items-center">
-            <div className="space-y-1">
-              <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-emerald-700">
-                Registration &amp; Enquiries · {ACADEMY_REGISTRATION_INFO.phoneDisplay}
-              </p>
-              <p className="text-sm font-semibold text-zinc-900">
-                {ACADEMY_REGISTRATION_INFO.email} · {ACADEMY_REGISTRATION_INFO.address}
-              </p>
-              <p className="text-[11px] text-zinc-500">{ACADEMY_REGISTRATION_INFO.disclaimer}</p>
+          <div className="mt-10 rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+              <div className="space-y-4">
+                <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-emerald-700">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Registration &amp; Enquiries
+                </span>
+
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold text-zinc-900">
+                  <a
+                    href={`tel:${ACADEMY_REGISTRATION_INFO.phoneRaw}`}
+                    className="inline-flex items-center gap-2 transition hover:text-emerald-700"
+                  >
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+                      <Phone className="h-4 w-4" />
+                    </span>
+                    {ACADEMY_REGISTRATION_INFO.phoneDisplay}
+                  </a>
+
+                  <a
+                    href={`mailto:${ACADEMY_REGISTRATION_INFO.email}`}
+                    className="inline-flex items-center gap-2 transition hover:text-emerald-700"
+                  >
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+                      <Mail className="h-4 w-4" />
+                    </span>
+                    {ACADEMY_REGISTRATION_INFO.email}
+                  </a>
+
+                  <div className="inline-flex items-center gap-2 text-zinc-700">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-600">
+                      <MapPin className="h-4 w-4" />
+                    </span>
+                    <span>{ACADEMY_REGISTRATION_INFO.address}</span>
+                  </div>
+                </div>
+              </div>
+
+              <a
+                href={ACADEMY_REGISTRATION_INFO.formUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-3 text-xs font-bold text-white shadow transition hover:bg-emerald-700"
+              >
+                Register Your Interest <ArrowUpRight className="h-4 w-4" />
+              </a>
             </div>
-            <a
-              href={ACADEMY_REGISTRATION_INFO.formUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-3 text-xs font-bold text-white shadow transition hover:bg-emerald-700"
-            >
-              Register Your Interest <ArrowUpRight className="h-4 w-4" />
-            </a>
+
+            <p className="mt-5 border-t border-zinc-100 pt-4 text-[11px] leading-relaxed text-zinc-500">
+              {ACADEMY_REGISTRATION_INFO.disclaimer}
+            </p>
           </div>
         </div>
       </section>

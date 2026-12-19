@@ -38,12 +38,28 @@ export const ReadyToScaleSection: React.FC<ReadyToScaleSectionProps> = ({
       ScrollTrigger.create({
         trigger: el,
         start: 'top 8%',
-        end: 'bottom 25%',
+        end: 'bottom 95%',
         onEnter: () => onActiveChange(true),
         onLeaveBack: () => onActiveChange(false),
         onEnterBack: () => onActiveChange(true),
         onLeave: () => onActiveChange(false),
       });
+
+      // Card-stacking rise transition over the previous sticky card
+      gsap.fromTo(
+        el,
+        { scale: 0.96 },
+        {
+          scale: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top bottom',
+            end: 'top top',
+            scrub: true,
+          },
+        }
+      );
     }, el);
 
     return () => ctx.revert();
@@ -53,7 +69,7 @@ export const ReadyToScaleSection: React.FC<ReadyToScaleSectionProps> = ({
     <section
       ref={sectionRef}
       id="ready-to-scale"
-      className="relative flex min-h-screen w-full items-center justify-center overflow-hidden rounded-t-[2rem] bg-black px-6 py-24 text-white sm:py-32"
+      className="relative z-30 -mt-[100vh] flex min-h-screen w-full items-center justify-center overflow-hidden rounded-t-[2rem] bg-black px-6 py-24 text-white shadow-[0_-30px_70px_rgba(0,0,0,0.55)] sm:py-32"
     >
       {/* Subtle E26 Emerald Ambient Glow */}
       <div className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-green-600/10 blur-[120px]" />

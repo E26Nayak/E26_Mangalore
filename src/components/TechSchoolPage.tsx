@@ -212,6 +212,7 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
   const [projectsModalOpen, setProjectsModalOpen] = useState(false);
   const [activeProjectIdx, setActiveProjectIdx] = useState(0);
   const [submitted, setSubmitted] = useState(false);
+  const [coreExpanded, setCoreExpanded] = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '', phone: '', track: 'AI-Infused Full-Stack' });
 
   const revealRef = useRef<HTMLParagraphElement>(null);
@@ -439,7 +440,7 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
               transition={{ duration: 0.4 }}
               className="mb-3 text-sm font-medium text-white/80 sm:text-base"
             >
-              School for the Tech Evolution
+              E26 Engineering &amp; AI Academy
             </motion.p>
 
             <motion.h1
@@ -448,8 +449,8 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
               transition={{ duration: 0.5, delay: 0.08 }}
               className="font-heading text-4xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-[3.5rem]"
             >
-              Be Part of <br />
-              What&apos;s Next in Tech
+              Build Real Systems. <br />
+              Launch Your Tech Career.
             </motion.h1>
 
             <motion.div
@@ -463,7 +464,7 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
                 onClick={() => scrollToSection('courses')}
                 className="inline-flex items-center gap-2 rounded-full bg-[#7C5CFF] px-6 py-3 text-sm font-semibold text-white shadow-[0_0_30px_rgba(124,92,255,0.45)] transition hover:bg-[#6D4AFF] active:scale-95"
               >
-                <span>I&apos;m Ready</span>
+                <span>Explore Programs</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
             </motion.div>
@@ -477,7 +478,7 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
               >
                 <div className="flex items-center justify-between text-xs font-medium text-white/85 group-hover:text-white">
                   <span>
-                    Practical <br /> Tech Skills
+                    Production-Grade <br /> Engineering
                   </span>
                   <ArrowUpRight className="h-3.5 w-3.5 text-white/70 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </div>
@@ -507,7 +508,7 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
               >
                 <div className="flex items-center justify-between text-xs font-medium text-white/85 group-hover:text-white">
                   <span>
-                    Cohort-Based <br /> Learning
+                    Live Mentor-Led <br /> Sprints
                   </span>
                   <ArrowRight className="h-3.5 w-3.5 text-white/70 transition group-hover:translate-x-0.5" />
                 </div>
@@ -534,7 +535,55 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
 
           {/* Right Column: Custom Futuristic Neural Core & Orbital Circuit Diagram (Unique, not same VR diagram) */}
           <div className="relative flex items-center justify-center lg:col-span-6">
-            <div className="relative flex h-[340px] w-[340px] items-center justify-center sm:h-[420px] sm:w-[420px]">
+            <div
+              onClick={() => setCoreExpanded((prev) => !prev)}
+              title="Click to toggle tech stack orbit"
+              className="relative flex h-[340px] w-[340px] cursor-pointer items-center justify-center sm:h-[420px] sm:w-[420px]"
+            >
+              {/* Interactive Rotating Tech Stack Burst from Center */}
+              <AnimatePresence>
+                {coreExpanded && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.2, rotate: -45 }}
+                    animate={{ opacity: 1, scale: 1, rotate: 360 }}
+                    exit={{ opacity: 0, scale: 0.2, rotate: 0 }}
+                    transition={{
+                      opacity: { duration: 0.35 },
+                      scale: { type: 'spring', stiffness: 140, damping: 16 },
+                      rotate: { duration: 28, repeat: Infinity, ease: 'linear' },
+                    }}
+                    className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center"
+                  >
+                    {[
+                      { label: 'React', color: 'border-cyan-400/50 text-cyan-300', angle: 0 },
+                      { label: 'AI / LLM', color: 'border-violet-400/50 text-violet-300', angle: 45 },
+                      { label: 'Node.js', color: 'border-emerald-400/50 text-emerald-300', angle: 90 },
+                      { label: 'TypeScript', color: 'border-sky-400/50 text-sky-300', angle: 135 },
+                      { label: 'Python', color: 'border-amber-400/50 text-amber-300', angle: 180 },
+                      { label: 'Cloud', color: 'border-indigo-400/50 text-indigo-300', angle: 225 },
+                      { label: 'Next.js', color: 'border-white/40 text-white', angle: 270 },
+                      { label: 'Docker', color: 'border-blue-400/50 text-blue-300', angle: 315 },
+                    ].map((tech) => {
+                      const rad = (tech.angle * Math.PI) / 180;
+                      const radius = 155;
+                      const x = Math.round(Math.cos(rad) * radius);
+                      const y = Math.round(Math.sin(rad) * radius);
+                      return (
+                        <motion.span
+                          key={tech.label}
+                          initial={{ x: 0, y: 0, scale: 0, opacity: 0 }}
+                          animate={{ x, y, scale: 1, opacity: 1 }}
+                          exit={{ x: 0, y: 0, scale: 0, opacity: 0 }}
+                          transition={{ type: 'spring', stiffness: 160, damping: 16 }}
+                          className={`absolute rounded-full border bg-[#0e0e16]/90 px-3 py-1 font-mono text-[11px] font-semibold shadow-lg backdrop-blur-md ${tech.color}`}
+                        >
+                          {tech.label}
+                        </motion.span>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
               {/* Ambient Glow */}
               <div
                 aria-hidden="true"
@@ -566,11 +615,15 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
                 </defs>
 
                 {/* Outer dashed telemetry ring (slow clockwise rotation) */}
-                <motion.g
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 48, repeat: Infinity, ease: 'linear' }}
-                  style={{ transformOrigin: '200px 200px', transformBox: 'view-box' }}
-                >
+                <g>
+                  <animateTransform
+                    attributeName="transform"
+                    type="rotate"
+                    from="0 200 200"
+                    to="360 200 200"
+                    dur="48s"
+                    repeatCount="indefinite"
+                  />
                   <circle
                     cx="200"
                     cy="200"
@@ -579,14 +632,18 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
                     strokeWidth="1"
                     strokeDasharray="4 8"
                   />
-                </motion.g>
+                </g>
 
                 {/* Tilted 3D Orbital Ring 1 + Nodes (clockwise rotation) */}
-                <motion.g
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 24, repeat: Infinity, ease: 'linear' }}
-                  style={{ transformOrigin: '200px 200px', transformBox: 'view-box' }}
-                >
+                <g>
+                  <animateTransform
+                    attributeName="transform"
+                    type="rotate"
+                    from="0 200 200"
+                    to="360 200 200"
+                    dur="24s"
+                    repeatCount="indefinite"
+                  />
                   <ellipse
                     cx="200"
                     cy="200"
@@ -599,14 +656,18 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
                   />
                   <circle cx="338" cy="140" r="5" fill="#38BDF8" />
                   <circle cx="62" cy="260" r="5" fill="#F97316" />
-                </motion.g>
+                </g>
 
                 {/* Tilted 3D Orbital Ring 2 + Nodes (counter-clockwise rotation) */}
-                <motion.g
-                  animate={{ rotate: -360 }}
-                  transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}
-                  style={{ transformOrigin: '200px 200px', transformBox: 'view-box' }}
-                >
+                <g>
+                  <animateTransform
+                    attributeName="transform"
+                    type="rotate"
+                    from="360 200 200"
+                    to="0 200 200"
+                    dur="30s"
+                    repeatCount="indefinite"
+                  />
                   <ellipse
                     cx="200"
                     cy="200"
@@ -619,7 +680,7 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
                   />
                   <circle cx="290" cy="296" r="4" fill="#A78BFA" />
                   <circle cx="110" cy="106" r="4" fill="#FFFFFF" />
-                </motion.g>
+                </g>
 
                 <ellipse
                   cx="200"
@@ -642,30 +703,38 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
                 />
 
                 {/* Inner Geometric Octagons (gentle counter-rotation) */}
-                <motion.g
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 36, repeat: Infinity, ease: 'linear' }}
-                  style={{ transformOrigin: '200px 200px', transformBox: 'view-box' }}
-                >
+                <g>
+                  <animateTransform
+                    attributeName="transform"
+                    type="rotate"
+                    from="0 200 200"
+                    to="360 200 200"
+                    dur="36s"
+                    repeatCount="indefinite"
+                  />
                   <polygon
                     points="200,136 245,155 264,200 245,245 200,264 155,245 136,200 155,155"
                     stroke="rgba(255,255,255,0.65)"
                     strokeWidth="1.25"
                     fill="rgba(124, 92, 255, 0.14)"
                   />
-                </motion.g>
-                <motion.g
-                  animate={{ rotate: -360 }}
-                  transition={{ duration: 22, repeat: Infinity, ease: 'linear' }}
-                  style={{ transformOrigin: '200px 200px', transformBox: 'view-box' }}
-                >
+                </g>
+                <g>
+                  <animateTransform
+                    attributeName="transform"
+                    type="rotate"
+                    from="360 200 200"
+                    to="0 200 200"
+                    dur="22s"
+                    repeatCount="indefinite"
+                  />
                   <polygon
                     points="200,156 231,169 244,200 231,231 200,244 169,231 156,200 169,169"
                     stroke="#38BDF8"
                     strokeWidth="1"
                     fill="rgba(56, 189, 248, 0.08)"
                   />
-                </motion.g>
+                </g>
               </svg>
 
               {/* Floating Tech Badges */}
@@ -712,15 +781,8 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
         </div>
       </section>
 
-      {/* ECOSYSTEM INTRO SECTION (with subtle dot grid) */}
-      <section
-        className="relative border-t border-white/5 py-24"
-        style={{
-          backgroundImage:
-            'radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px)',
-          backgroundSize: '28px 28px',
-        }}
-      >
+      {/* ECOSYSTEM INTRO SECTION */}
+      <section className="relative z-10 py-24">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:items-center">
           {/* Left: Heading + Tech Stack Icons */}
           <div className="flex flex-col items-start lg:col-span-5 lg:items-center lg:text-center">
@@ -815,15 +877,7 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
       </section>
 
       {/* COURSES SECTION */}
-      <section
-        id="tech-courses"
-        className="relative border-t border-white/5 py-24"
-        style={{
-          backgroundImage:
-            'radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px)',
-          backgroundSize: '28px 28px',
-        }}
-      >
+      <section id="tech-courses" className="relative z-10 py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div>
@@ -908,15 +962,7 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
       </section>
 
       {/* PROJECTS SECTION */}
-      <section
-        id="tech-projects"
-        className="relative border-t border-white/5 py-24"
-        style={{
-          backgroundImage:
-            'radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px)',
-          backgroundSize: '28px 28px',
-        }}
-      >
+      <section id="tech-projects" className="relative z-10 py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div>

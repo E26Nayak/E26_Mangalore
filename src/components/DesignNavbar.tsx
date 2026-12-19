@@ -42,7 +42,7 @@ export const DesignNavbar: React.FC<DesignNavbarProps> = ({
           <button
             type="button"
             onClick={onHomeClick}
-            className="italic text-violet-600 transition hover:text-violet-700"
+            className="transition hover:text-zinc-950"
           >
             Home
           </button>

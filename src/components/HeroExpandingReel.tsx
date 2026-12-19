@@ -163,7 +163,7 @@ export const HeroExpandingReel: React.FC<HeroExpandingReelProps> = ({
               MANGALURU · BANGALORE · DUBAI
             </div>
             <span className="hidden font-mono text-[11px] uppercase tracking-widest text-zinc-400 sm:inline">
-              E26 Media Software Studio
+              E26 Engineering &amp; AI Studio
             </span>
           </motion.div>
 
@@ -235,7 +235,7 @@ export const HeroExpandingReel: React.FC<HeroExpandingReelProps> = ({
             <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-5 pb-5 sm:flex-row sm:items-end sm:px-8 lg:px-12">
               <div className="max-w-sm">
                 <p className="mb-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-green-700">
-                  ⚡ E26 Media Private Limited
+                  ⚡ E26 Private Limited
                 </p>
                 <p className="text-xs leading-relaxed text-zinc-600 sm:text-sm">
                   Software that scales. Interfaces that convert. An engineering &amp; growth team built for real business ROI.

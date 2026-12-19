@@ -230,7 +230,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({ preselectedService
 
         {/* Bottom Copyright Bar */}
         <div className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-zinc-800 pt-8 text-xs text-zinc-500 sm:flex-row">
-          <p>© {new Date().getFullYear()} E26 Media Private Limited. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} E26 Pvt Ltd. All rights reserved.</p>
           <div className="flex gap-5">
             <a href="https://www.instagram.com/e26media" target="_blank" rel="noopener noreferrer" className="hover:text-white">
               Instagram

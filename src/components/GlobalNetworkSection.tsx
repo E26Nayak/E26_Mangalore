@@ -156,7 +156,9 @@ export const GlobalNetworkSection: React.FC = () => {
                     />
                   </span>
                   <span
-                    className={`mt-1.5 block whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-md transition ${
+                    className={`${
+                      hub.id === 'uae' ? 'absolute bottom-full mb-1.5' : 'mt-1.5'
+                    } block whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-md transition ${
                       isActive
                         ? 'border-violet-400/60 bg-violet-600/80 text-white'
                         : 'border-white/10 bg-black/60 text-zinc-300 group-hover:border-white/30'

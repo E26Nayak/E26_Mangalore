@@ -319,7 +319,7 @@ const DesignCourseStackCard: React.FC<DesignCourseStackCardProps> = ({
           rotate,
           backgroundColor: course.bannerColor,
         }}
-        className="flex min-h-screen w-full items-center overflow-hidden px-6 py-12 text-white shadow-[0_24px_75px_rgba(0,0,0,0.22)] sm:px-14 sm:py-16 lg:px-24"
+        className="flex min-h-screen w-full items-center overflow-hidden rounded-[2.5rem] px-6 py-12 text-white shadow-[0_24px_75px_rgba(0,0,0,0.22)] sm:px-14 sm:py-16 lg:px-24"
       >
           <div className="mx-auto grid w-full max-w-[1320px] items-center gap-8 lg:grid-cols-12">
             {/* Left Content */}
@@ -496,6 +496,16 @@ const DESIGN_FAQS = [
   const [testimonialIdx, setTestimonialIdx] = useState(0);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [showColorWipe, setShowColorWipe] = useState(school.id === 'design');
+  const [flippedTracks, setFlippedTracks] = useState<Record<string, boolean>>({});
+  const [slotStep, setSlotStep] = useState(0);
+
+  useEffect(() => {
+    if (school.theme !== 'editorial-color') return;
+    const timer = setInterval(() => {
+      setSlotStep((prev) => (prev + 1) % 3);
+    }, 2600);
+    return () => clearInterval(timer);
+  }, [school.theme]);
   const designDeckRef = useRef<HTMLElement>(null);
   const { scrollYProgress: designDeckProgress } = useScroll({
     target: designDeckRef,
@@ -544,55 +554,7 @@ const DESIGN_FAQS = [
       </AnimatePresence>
 
       {/* Top School Switcher Strip */}
-      <div
-        className={`border-b ${
-          school.theme === 'cosmic-tech'
-            ? 'border-white/10 bg-[#050714] text-white'
-            : 'border-zinc-200 bg-zinc-50 text-zinc-900'
-        }`}
-      >
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-8 lg:px-10">
-          <button
-            type="button"
-            onClick={() => onSelectSchool(null)}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
-              school.theme === 'cosmic-tech'
-                ? 'bg-white/10 text-zinc-200 hover:bg-white/20 hover:text-white'
-                : 'bg-white text-zinc-700 border border-zinc-200 hover:border-zinc-400'
-            }`}
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            All Academy Schools
-          </button>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            {TRAINING_SCHOOLS.map((s) => {
-              const active = s.id === school.id;
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => onSelectSchool(s.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                    active
-                      ? 'text-white shadow-sm'
-                      : school.theme === 'cosmic-tech'
-                      ? 'text-zinc-400 hover:bg-white/10 hover:text-white'
-                      : 'text-zinc-600 hover:bg-zinc-200/70'
-                  }`}
-                  style={active ? { backgroundColor: s.accentHex } : undefined}
-                >
-                  <span
-                    className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: active ? '#ffffff' : s.accentHex }}
-                  />
-                  {s.shortName}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
 
       {/* =================================================================== */}
       {/* THEME 1: DESIGN SCHOOL (Editorial Serif + Vibrant Color Blocks)     */}
@@ -601,8 +563,8 @@ const DESIGN_FAQS = [
         <div className="bg-white text-zinc-950">
           {/* Editorial Hero */}
           <section className="mx-auto max-w-7xl px-6 pb-20 pt-14 sm:px-8 lg:px-12">
-            <div className="grid items-center gap-12 lg:grid-cols-12">
-              <div className="lg:col-span-6">
+            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-12">
+              <div className="w-full">
                 <span className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-4 py-1.5 text-xs font-semibold text-zinc-700">
                   <Sparkles className="h-3.5 w-3.5 text-[#FF1E56]" />
                   E26 Design School · Portfolio-First Studio
@@ -617,7 +579,7 @@ const DESIGN_FAQS = [
                   Career
                 </h1>
 
-                <p className="mt-6 max-w-lg text-base leading-relaxed text-zinc-600 sm:text-lg">
+                <p className="mt-6 text-base leading-relaxed text-zinc-600 sm:text-lg">
                   {school.heroSub}
                 </p>
 
@@ -642,25 +604,118 @@ const DESIGN_FAQS = [
                 </div>
               </div>
 
-              {/* Creative Studio Official Track Matrix */}
-              <div className="relative lg:col-span-6">
-                <div className="relative overflow-hidden rounded-[2.25rem] border border-zinc-200 bg-gradient-to-br from-orange-500/10 via-violet-500/15 to-blue-500/15 p-6 sm:p-8">
-                  <div className="grid gap-4 sm:grid-cols-3">
-                    {school.courses.map((c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => scrollToCourseCard(c.id)}
-                        style={{ backgroundColor: c.bannerColor }}
-                        className="rounded-2xl p-5 text-left text-white shadow-lg transition hover:-translate-y-1"
-                      >
-                        <p className="font-mono text-[11px] uppercase opacity-80">Track {c.code}</p>
-                        <p className="mt-2 font-heading text-lg font-bold">{c.title}</p>
-                        <p className="mt-3 font-mono text-[11px] font-semibold text-white/90">
-                          3M (2+1) · 6M (4+2)
-                        </p>
-                      </button>
-                    ))}
+              {/* Creative Studio Official Track Matrix (50% width, 3D Flip Boxes) */}
+              <div className="relative flex w-full justify-center">
+                <div className="relative flex aspect-square w-full max-w-[460px] items-center overflow-hidden rounded-[2.25rem] border border-zinc-200 bg-gradient-to-br from-orange-500/10 via-violet-500/15 to-blue-500/15 p-4 sm:p-5">
+                  <div className="grid w-full grid-cols-2 grid-rows-2 gap-4">
+                    {school.courses.map((c, idx) => {
+                      const isFlipped = !!flippedTracks[c.id];
+                      const layouts = [
+                        [
+                          'col-start-1 row-start-1 w-full',
+                          'col-start-2 row-start-1 w-full',
+                          'col-span-2 row-start-2 justify-self-center w-[calc(50%-0.5rem)]',
+                        ],
+                        [
+                          'col-span-2 row-start-1 justify-self-center w-[calc(50%-0.5rem)]',
+                          'col-start-1 row-start-2 w-full',
+                          'col-start-2 row-start-2 w-full',
+                        ],
+                        [
+                          'col-start-1 row-span-2 self-center w-full',
+                          'col-start-2 row-start-1 w-full',
+                          'col-start-2 row-start-2 w-full',
+                        ],
+                      ];
+                      const slotPos = layouts[slotStep][idx];
+                      return (
+                        <motion.div
+                          key={c.id}
+                          layout
+                          transition={{
+                            layout: { type: 'spring', stiffness: 110, damping: 18 },
+                          }}
+                          whileHover={{ scale: 1.03 }}
+                          onClick={() =>
+                            setFlippedTracks((prev) => ({ ...prev, [c.id]: !prev[c.id] }))
+                          }
+                          className={`group relative aspect-square cursor-pointer ${slotPos}`}
+                          style={{ perspective: '1000px' }}
+                        >
+                          <div
+                            className="relative h-full w-full transition-transform duration-500"
+                            style={{
+                              transformStyle: 'preserve-3d',
+                              transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+                            }}
+                          >
+                            {/* Front Face */}
+                            <div
+                              style={{
+                                backgroundColor: c.bannerColor,
+                                backfaceVisibility: 'hidden',
+                              }}
+                              className="absolute inset-0 flex flex-col justify-between rounded-2xl p-5 text-left text-white shadow-lg"
+                            >
+                              <div>
+                                <p className="font-mono text-[11px] uppercase opacity-80">
+                                  Track {c.code}
+                                </p>
+                                <p className="mt-2 font-heading text-lg font-bold leading-snug">
+                                  {c.title}
+                                </p>
+                              </div>
+                              <div>
+                                <p className="font-mono text-[11px] font-semibold text-white/90">
+                                  3M (2+1) · 6M (4+2)
+                                </p>
+                                <p className="mt-2 text-[10px] font-medium uppercase tracking-wider text-white/75">
+                                  Click to flip ↻
+                                </p>
+                              </div>
+                            </div>
+
+                            {/* Back Face (Image + View Course) */}
+                            <div
+                              style={{
+                                backfaceVisibility: 'hidden',
+                                transform: 'rotateY(180deg)',
+                              }}
+                              className="absolute inset-0 overflow-hidden rounded-2xl bg-zinc-900 text-white shadow-lg"
+                            >
+                              <img
+                                src={
+                                  c.image ||
+                                  (c.title.toLowerCase().includes('graphic')
+                                    ? 'https://images.unsplash.com/photo-1626785774573-4b799315345d?auto=format&fit=crop&w=600&q=80'
+                                    : c.title.toLowerCase().includes('ui')
+                                    ? 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?auto=format&fit=crop&w=600&q=80'
+                                    : 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=600&q=80')
+                                }
+                                alt={c.title}
+                                className="h-full w-full object-cover opacity-90 transition duration-300 group-hover:scale-105"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/20 p-4 flex flex-col justify-end">
+                                <p className="font-heading text-sm font-bold leading-tight">
+                                  {c.title}
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedCourse(c);
+                                  }}
+                                  className="mt-2 inline-flex items-center gap-1 self-start rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-zinc-950 transition hover:bg-zinc-200"
+                                >
+                                  View Course
+                                  <ArrowRight className="h-3 w-3" />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </motion.div>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -741,7 +796,7 @@ const DESIGN_FAQS = [
           </section>
 
           {/* Dark "Pick One to Explore" Strip */}
-          <section className="sticky top-0 z-[60] flex min-h-screen items-center justify-center bg-black px-6 py-24 text-white sm:px-8">
+          <section className="sticky top-0 z-[60] flex min-h-[120vh] items-center justify-center bg-black px-6 py-24 text-white sm:px-8">
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
