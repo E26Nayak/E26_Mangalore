@@ -137,7 +137,7 @@ const StackedCard: React.FC<StackedCardProps> = ({
     >
       <motion.div
         style={{ scale }}
-        className="relative h-[82vh] min-h-[540px] max-h-[820px] w-full max-w-[96vw] overflow-hidden rounded-[26px] bg-zinc-950 text-white shadow-[0_24px_70px_rgba(0,0,0,0.28)] sm:max-w-[94vw]"
+        className="relative flex h-[82vh] min-h-[540px] max-h-[820px] w-full max-w-[96vw] flex-col overflow-hidden rounded-[26px] bg-zinc-950 text-white shadow-[0_24px_70px_rgba(0,0,0,0.28)] sm:max-w-[94vw]"
       >
         <img
           src={card.image}
@@ -169,7 +169,7 @@ const StackedCard: React.FC<StackedCardProps> = ({
         </div>
 
         {/* Main Card Body */}
-        <div className="relative z-20 flex h-[calc(100%-64px)] flex-col justify-between p-6 sm:p-12">
+        <div className="relative z-20 flex min-h-0 flex-1 flex-col justify-between p-6 sm:p-12">
           <div className="my-auto max-w-2xl space-y-5">
             <h3 className="font-heading text-3xl font-semibold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]">
               {card.headlineBefore}{' '}

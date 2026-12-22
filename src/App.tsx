@@ -23,9 +23,10 @@ import { SchoolId, TRAINING_SCHOOLS } from './data/careersData';
 import { BlogsPage } from './components/BlogsPage';
 import { SuccessStoryPage } from './components/SuccessStoryPage';
 import { InternshipPage } from './components/InternshipPage';
+import { AboutPage } from './components/AboutPage';
 
 interface AppRoute {
-  view: 'home' | 'services' | 'careers' | 'training' | 'contact' | 'blogs' | 'success-story';
+  view: 'home' | 'services' | 'careers' | 'training' | 'contact' | 'blogs' | 'success-story' | 'about';
   slug: string | null;
   school?: SchoolId | null;
   careersFocus?: 'internship' | 'hiring' | null;
@@ -33,6 +34,9 @@ interface AppRoute {
 }
 
 const parseHashRoute = (hash: string): AppRoute => {
+  if (hash === '#/about' || hash === '#/about/') {
+    return { view: 'about', slug: null };
+  }
   if (hash === '#/success-story' || hash === '#/success-story/') {
     return { view: 'success-story', slug: null };
   }
@@ -221,7 +225,9 @@ export function App() {
       return;
     }
     if (key === 'about') {
-      navigateHomeAndScroll('our-story');
+      window.location.hash = '#/about';
+      setRoute({ view: 'about', slug: null });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (key === 'contacts' || key === 'start-a-build') {
@@ -244,6 +250,8 @@ export function App() {
         : 'services'
       : route.view === 'careers' || route.view === 'training'
       ? 'careers'
+      : route.view === 'about'
+      ? 'about'
       : '';
 
   const hideNavbar =
@@ -313,6 +321,19 @@ export function App() {
         <SuccessStoryPage />
       ) : route.view === 'blogs' ? (
         <BlogsPage />
+      ) : route.view === 'about' ? (
+        <main>
+          <AboutPage
+            onBackHome={() => navigateHomeAndScroll()}
+            onNavigateContact={() => {
+              window.location.hash = '#/contact';
+              setRoute({ view: 'contact', slug: null });
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onNavigateCareers={() => navigateToCareers(null)}
+            onNavigateWork={() => navigateHomeAndScroll('featured-work')}
+          />
+        </main>
       ) : route.view === 'contact' ? (
         <main>
           <ContactPage

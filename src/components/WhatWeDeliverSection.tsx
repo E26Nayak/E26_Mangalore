@@ -375,7 +375,7 @@ export const WhatWeDeliverSection: React.FC<WhatWeDeliverSectionProps> = ({
     <section
       ref={sectionRef}
       id="what-we-deliver"
-      className="relative z-30 w-full rounded-t-[2rem] bg-white px-5 pb-28 shadow-[0_-20px_50px_rgba(0,0,0,0.35)] sm:px-8 lg:px-12"
+      className="relative z-30 w-full bg-white px-5 pb-28 shadow-[0_-20px_50px_rgba(0,0,0,0.35)] sm:px-8 lg:px-12"
     >
       {/* SCROLL BEAT 1: Clean Intro Screen (What We Deliver + Subtitle) */}
       <div className="flex min-h-[58vh] w-full items-start justify-center pb-12 pt-24 sm:pt-32">

@@ -279,48 +279,48 @@ export const Navbar: React.FC<NavbarProps> = ({
             initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-40 flex flex-col justify-between bg-zinc-950 px-6 pb-10 pt-24 text-white md:hidden"
+            transition={{ duration: 0.2 }}
+            className="fixed inset-x-0 top-0 z-40 flex max-h-[85vh] flex-col justify-between rounded-b-3xl border-b border-zinc-800 bg-zinc-950 px-5 pb-6 pt-20 text-white shadow-2xl md:hidden"
           >
-            <div className="flex flex-col gap-4 overflow-y-auto">
+            <div className="flex flex-col gap-2.5 overflow-y-auto">
               {PRIMARY_LINKS.map((item, idx) => (
                 <button
                   key={item.key}
                   type="button"
                   onClick={() => handleNavClick(item.key)}
-                  className="flex items-baseline justify-between border-b border-zinc-800 pb-3.5 text-left font-heading text-2xl font-semibold tracking-tight hover:text-green-400"
+                  className="flex items-baseline justify-between border-b border-zinc-800/80 pb-2.5 text-left font-heading text-lg font-semibold tracking-tight hover:text-green-400"
                 >
                   <span>{item.label}</span>
-                  <span className="font-mono text-xs text-zinc-500">0{idx + 1}</span>
+                  <span className="font-mono text-[11px] text-zinc-500">0{idx + 1}</span>
                 </button>
               ))}
 
               {/* Others Accordion on Mobile */}
-              <div className="border-b border-zinc-800 pb-3.5">
+              <div className="border-b border-zinc-800/80 pb-2.5">
                 <button
                   type="button"
                   onClick={() => setMobileOthersOpen((v) => !v)}
-                  className="flex w-full items-center justify-between text-left font-heading text-2xl font-semibold tracking-tight hover:text-green-400"
+                  className="flex w-full items-center justify-between text-left font-heading text-lg font-semibold tracking-tight hover:text-green-400"
                 >
                   <span>Others</span>
                   <ChevronDown
-                    className={`h-5 w-5 text-zinc-400 transition-transform ${
+                    className={`h-4 w-4 text-zinc-400 transition-transform ${
                       mobileOthersOpen ? 'rotate-180 text-green-400' : ''
                     }`}
                   />
                 </button>
 
                 {mobileOthersOpen && (
-                  <div className="mt-3 flex flex-col gap-2 pl-3">
+                  <div className="mt-2 flex flex-col gap-1.5 pl-2">
                     {OTHERS_SUBMENU.map((sub) => (
                       <button
                         key={sub.key}
                         type="button"
                         onClick={() => handleNavClick(sub.key)}
-                        className="flex items-center justify-between rounded-xl bg-zinc-900 px-4 py-2.5 text-left text-base font-medium text-zinc-200 hover:text-green-400"
+                        className="flex items-center justify-between rounded-lg bg-zinc-900 px-3 py-2 text-left text-sm font-medium text-zinc-200 hover:text-green-400"
                       >
                         <span>{sub.label}</span>
-                        <ArrowUpRight className="h-4 w-4 text-green-400" />
+                        <ArrowUpRight className="h-3.5 w-3.5 text-green-400" />
                       </button>
                     ))}
                   </div>
@@ -328,16 +328,16 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             </div>
 
-            <div className="space-y-4 pt-4">
+            <div className="space-y-2.5 pt-4">
               <button
                 type="button"
                 onClick={() => handleNavClick('start-a-build')}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 py-3.5 text-center font-semibold text-white"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 py-2.5 text-center text-sm font-semibold text-white"
               >
                 <Rocket className="h-4 w-4" />
                 Start a Build
               </button>
-              <p className="text-center font-mono text-xs text-zinc-500">
+              <p className="text-center font-mono text-[11px] text-zinc-500">
                 Mangalore &amp; Bangalore · +91 8495901407
               </p>
             </div>
