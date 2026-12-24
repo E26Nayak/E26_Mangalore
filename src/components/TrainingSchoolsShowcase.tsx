@@ -685,12 +685,11 @@ const DESIGN_FAQS = [
                             >
                               <img
                                 src={
-                                  c.image ||
-                                  (c.title.toLowerCase().includes('graphic')
+                                  c.title.toLowerCase().includes('graphic')
                                     ? 'https://images.unsplash.com/photo-1626785774573-4b799315345d?auto=format&fit=crop&w=600&q=80'
                                     : c.title.toLowerCase().includes('ui')
                                     ? 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?auto=format&fit=crop&w=600&q=80'
-                                    : 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=600&q=80')
+                                    : 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=600&q=80'
                                 }
                                 alt={c.title}
                                 className="h-full w-full object-cover opacity-90 transition duration-300 group-hover:scale-105"
