@@ -263,7 +263,11 @@ export const MarketingSchoolPage: React.FC<MarketingSchoolPageProps> = ({
   const handleNavClick = (key: MarketingNavKey) => {
     setActiveNav(key);
     setMobileMenuOpen(false);
-    if (key === 'course' || key === 'blog') {
+    if (key === 'blog') {
+      window.location.hash = '#/blogs';
+      return;
+    }
+    if (key === 'course') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }

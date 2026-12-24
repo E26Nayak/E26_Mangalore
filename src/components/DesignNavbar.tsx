@@ -56,16 +56,6 @@ export const DesignNavbar: React.FC<DesignNavbarProps> = ({
           <button
             type="button"
             onClick={() => {
-              window.location.hash = '#/careers/training/tech';
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="transition hover:text-zinc-950"
-          >
-            Projects
-          </button>
-          <button
-            type="button"
-            onClick={() => {
               window.location.hash = '#/success-story';
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}

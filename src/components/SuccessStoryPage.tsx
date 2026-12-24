@@ -78,7 +78,12 @@ export const SuccessStoryPage: React.FC = () => {
 
       <div className="relative z-10 mx-auto max-w-7xl px-6">
         {/* Centered Header */}
-        <div className="mx-auto max-w-2xl text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: 'easeOut' }}
+          className="mx-auto max-w-2xl text-center"
+        >
           <h1 className="font-heading text-4xl font-semibold tracking-tight text-white sm:text-5xl">
             Success Story
           </h1>
@@ -86,17 +91,22 @@ export const SuccessStoryPage: React.FC = () => {
             They studied across E26 Media&apos;s schools. Now they&apos;re building engineering,
             design, and growth careers across agencies, brands, and studios.
           </p>
-        </div>
+        </motion.div>
 
         {/* Highlight Pill */}
-        <div className="mt-10 flex justify-start">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.15, ease: 'easeOut' }}
+          className="mt-10 flex justify-start"
+        >
           <div className="inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-zinc-200 backdrop-blur-md">
             <span>Read How E26 Became Part of Their Story</span>
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-violet-600 text-white">
               <Sparkles className="h-3.5 w-3.5" />
             </span>
           </div>
-        </div>
+        </motion.div>
 
         {/* Story / Video Cards Grid */}
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
@@ -201,6 +211,77 @@ export const SuccessStoryPage: React.FC = () => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Gallery Section */}
+      <section className="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-6 lg:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.45, ease: 'easeOut' }}
+          className="mb-8 flex flex-col gap-2"
+        >
+          <span className="font-mono text-xs uppercase tracking-widest text-violet-400">
+            Campus &amp; Community
+          </span>
+          <h2 className="font-heading text-2xl font-bold text-white sm:text-3xl">
+            Moments From E26 Media
+          </h2>
+        </motion.div>
+
+        <div className="columns-1 gap-5 space-y-5 sm:columns-2 lg:columns-3">
+          {[
+            { src: '/images/academy/ai-lab.jpg', label: 'Workshop & Cohort Group' },
+            { src: '/images/academy/mock-interview.jpg', label: 'Team Outing' },
+            { src: '/images/academy/mobile-build.jpg', label: 'Student Awards & Certificates' },
+            { src: '/images/academy/design-critique.jpg', label: 'Studio Team' },
+            { src: '/images/academy/gallery-7.jpg', label: 'Keynote & Launch Event' },
+            { src: '/images/academy/gallery-8.jpg', label: 'Office Celebration' },
+            { src: '/images/academy/growth-sprint.jpg', label: 'AI & Prompt Engineering Workshop' },
+            { src: '/images/academy/campus-demo.jpg', label: 'Company Profile Presentation' },
+            { src: '/images/academy/gallery-9.jpg', label: 'Hands-On Seminar' },
+            { src: '/images/academy/gallery-10.jpg', label: 'School Outreach Program' },
+            { src: '/images/academy/gallery-11.jpg', label: 'E26 Media Creative Studio' },
+            { src: '/images/academy/gallery-12.jpg', label: 'Team Celebration' },
+            { src: '/images/academy/gallery-13.jpg', label: 'Leadership & Strategy Meeting' },
+            { src: '/images/academy/gallery-14.jpg', label: 'Workshop Award & Kit' },
+            { src: '/images/academy/gallery-15.jpg', label: 'E26 Media Workshop 2026' },
+            { src: '/images/academy/gallery-16.jpg', label: 'AJIET AI & Prompt Workshop' },
+            { src: '/images/academy/gallery-17.jpg', label: 'Certificate of Excellence' },
+            { src: '/images/academy/gallery-18.jpg', label: 'E26 Media Team' },
+            { src: '/images/academy/gallery-19.jpg', label: 'Placement Drive' },
+            { src: '/images/academy/gallery-20.jpg', label: 'Hands-On Lab Mentoring' },
+            { src: '/images/academy/gallery-21.jpg', label: 'Workshop Recognition' },
+            { src: '/images/academy/gallery-22.jpg', label: 'AI & Prompt Engineering Panel' },
+            { src: '/images/academy/gallery-23.jpg', label: 'AJIET Workshop Felicitation' },
+            { src: '/images/academy/gallery-24.jpg', label: 'AJIET Workshop Cohort' },
+            { src: '/images/academy/gallery-25.jpg', label: 'Campus Workshop & Certificates' },
+            { src: '/images/academy/gallery-26.jpg', label: 'Bearys Institute Workshop Cohort' },
+            { src: '/images/academy/gallery-27.jpg', label: 'E26 Academy Expo Booth' },
+          ].map((item, idx) => (
+            <motion.div
+              key={item.src}
+              initial={{ opacity: 0, y: 24, scale: 0.96 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.45, delay: (idx % 3) * 0.08, ease: 'easeOut' }}
+              whileHover={{ y: -4 }}
+              className="group break-inside-avoid overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/60 transition-colors hover:border-violet-500/40"
+            >
+              <div className="w-full overflow-hidden">
+                <img
+                  src={item.src}
+                  alt={item.label}
+                  className="block h-auto w-full transition duration-500 group-hover:scale-105"
+                />
+              </div>
+              <div className="px-4 py-3 text-xs font-medium text-zinc-300">
+                {item.label}
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 };

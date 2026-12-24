@@ -10,6 +10,7 @@ interface DesignCourseItem {
   rightBg: string;
   dotColor: string;
   buttonBg: string;
+  image: string;
   icon: React.ComponentType<{ className?: string }>;
   overview: string[];
   learn: string[];
@@ -25,6 +26,7 @@ const DESIGN_COURSES: DesignCourseItem[] = [
     rightBg: 'bg-[#FFF5F2]',
     dotColor: 'bg-[#FF3B00]',
     buttonBg: 'bg-[#7C3AED] hover:bg-[#6D28D9]',
+    image: '/images/academy/course-graphic-design.jpg',
     icon: Palette,
     overview: [
       'Master visual communication, brand identity, typography, and layout systems through real-world studio briefs.',
@@ -54,6 +56,7 @@ const DESIGN_COURSES: DesignCourseItem[] = [
     rightBg: 'bg-[#FAF5FF]',
     dotColor: 'bg-[#A800FF]',
     buttonBg: 'bg-[#FF1744] hover:bg-[#E11D48]',
+    image: '/images/academy/course-uiux-design.jpg',
     icon: Figma,
     overview: [
       'Learn research-driven product design—from user flows and wireframes to interactive Figma design systems.',
@@ -83,6 +86,7 @@ const DESIGN_COURSES: DesignCourseItem[] = [
     rightBg: 'bg-[#FFF5F7]',
     dotColor: 'bg-[#FF1744]',
     buttonBg: 'bg-[#10B981] hover:bg-[#059669]',
+    image: '/images/academy/course-video-editing.jpg',
     icon: Video,
     overview: [
       'Craft high-retention reels, brand films, and motion graphics using industry-standard editing and color grading workflows.',
@@ -141,25 +145,28 @@ export const DesignCoursesSection: React.FC<DesignCoursesSectionProps> = ({ onEn
               >
                 {/* Left Vibrant Poster Panel */}
                 <div
-                  className={`relative flex min-h-[280px] flex-col justify-between p-7 text-white lg:col-span-5 ${course.leftBg}`}
+                  className={`group relative flex min-h-[280px] flex-col justify-between overflow-hidden p-7 text-white lg:col-span-5 ${course.leftBg}`}
                 >
-                  <div className="flex items-start justify-between gap-4">
+                  <img
+                    src={course.image}
+                    alt={course.title}
+                    className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-black/55" />
+
+                  <div className="relative z-10 flex items-start justify-between gap-4">
                     <span className="rounded-full bg-white px-3.5 py-1 text-xs font-semibold text-zinc-900 shadow-sm">
                       {course.badge}
                     </span>
-                    <h3 className="text-right font-heading text-2xl font-semibold leading-tight text-white sm:text-3xl">
+                    <h3 className="text-right font-heading text-2xl font-semibold leading-tight text-white drop-shadow sm:text-3xl">
                       {course.title}
                     </h3>
                   </div>
 
-                  <div className="my-auto flex items-center justify-center py-8">
-                    <motion.div
-                      animate={{ y: [0, -10, 0], rotate: [0, 3, -3, 0] }}
-                      transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                      className="flex h-32 w-32 items-center justify-center rounded-3xl bg-white/15 shadow-lg backdrop-blur-md"
-                    >
-                      <Icon className="h-16 w-16 text-white" />
-                    </motion.div>
+                  <div className="relative z-10 mt-auto flex items-end justify-between pt-8">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 shadow-lg backdrop-blur-md">
+                      <Icon className="h-6 w-6 text-white" />
+                    </div>
                   </div>
                 </div>
 

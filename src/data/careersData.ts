@@ -588,8 +588,8 @@ export const CAMPUS_GALLERY_ITEMS = [
     aspect: 'landscape',
   },
   {
-    title: '1-on-1 Mentor Reviews',
-    caption: 'Guided Assignments',
+    title: 'Team Outing',
+    caption: 'E26 Team Culture',
     image: '/images/academy/mock-interview.jpg',
     aspect: 'portrait',
   },

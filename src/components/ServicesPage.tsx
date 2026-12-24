@@ -808,7 +808,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.6, delay: 0.15 }}
-              className="hidden lg:col-span-5 lg:flex lg:items-center lg:justify-center"
+              className="flex items-center justify-center lg:col-span-5"
             >
               <div className="relative flex h-[290px] w-[290px] items-center justify-center">
                 {/* Ambient center glow */}
@@ -987,6 +987,54 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
                     {service.title}
                   </h2>
 
+                  {/* Mobile-only Inline Dark Showcase Card */}
+                  <div className="mt-5 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 p-5 text-white shadow-xl lg:hidden">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <span className="font-mono text-[11px] uppercase tracking-widest text-zinc-400">
+                          {service.number} / 07
+                        </span>
+                        <p className={`mt-1 text-xs font-semibold ${service.accent}`}>
+                          {service.tagline}
+                        </p>
+                      </div>
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5">
+                        <Icon className={`h-5 w-5 ${service.accent}`} />
+                      </div>
+                    </div>
+
+                    <div className="my-5">
+                      <h3 className="font-heading text-xl font-bold text-white">
+                        {service.title}
+                      </h3>
+                      {service.highlights && service.highlights.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {service.highlights.map((tag) => (
+                            <span
+                              key={tag}
+                              className="rounded-full border border-zinc-800 bg-zinc-900/90 px-2.5 py-1 font-mono text-[11px] text-zinc-300"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {service.stats && service.stats.length > 0 && (
+                      <div className="grid grid-cols-3 gap-3 border-t border-zinc-800/80 pt-4">
+                        {service.stats.map((stat) => (
+                          <div key={stat.label}>
+                            <div className={`font-heading text-lg font-bold ${service.accent}`}>
+                              {stat.value}
+                            </div>
+                            <div className="text-[10px] text-zinc-400">{stat.label}</div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
                   <p className="mt-4 text-base leading-relaxed text-zinc-600">
                     {service.description}
                   </p>
@@ -1024,7 +1072,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
             <motion.div
               animate={{ y: [0, -8, 0] }}
               transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-              className="relative h-[520px] w-full overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-8 text-white shadow-2xl"
+              className="relative min-h-[420px] w-full overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-6 text-white shadow-2xl sm:h-[520px] sm:p-8"
             >
               {/* Subtle background glow */}
               <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-green-500/10 blur-3xl" />

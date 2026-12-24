@@ -230,9 +230,7 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
     setActiveNav(key);
     setMobileMenuOpen(false);
     if (key === 'blogs') {
-      setShowCoursesPage(false);
-      setShowTechBlogs(true);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.location.hash = '#/blogs';
       return;
     }
     setShowTechBlogs(false);
@@ -265,7 +263,6 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
   const navItems: { key: TechNavKey; label: string }[] = [
     { key: 'home', label: 'Home' },
     { key: 'courses', label: 'Courses' },
-    { key: 'projects', label: 'Projects' },
     { key: 'success-story', label: 'Success Story' },
     { key: 'blogs', label: 'Blogs' },
   ];
@@ -284,6 +281,7 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
       />
 
       {/* Sticky / Top Header */}
+      {activeNav !== 'blogs' && (
       <header className="relative z-40 mx-auto flex max-w-7xl items-center justify-between px-5 py-6 sm:px-8">
         {/* Left: E26 Logo + TECH SCHOOL */}
         <button
@@ -354,6 +352,7 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
           </button>
         </div>
       </header>
+      )}
 
       {/* Mobile Navigation Drawer */}
       <AnimatePresence>
@@ -535,223 +534,62 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
 
           {/* Right Column: Custom Futuristic Neural Core & Orbital Circuit Diagram (Unique, not same VR diagram) */}
           <div className="relative flex items-center justify-center lg:col-span-6">
-            <div
-              onClick={() => setCoreExpanded((prev) => !prev)}
-              title="Click to toggle tech stack orbit"
-              className="relative flex h-[340px] w-[340px] cursor-pointer items-center justify-center sm:h-[420px] sm:w-[420px]"
-            >
-              {/* Interactive Rotating Tech Stack Burst from Center */}
-              <AnimatePresence>
-                {coreExpanded && (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.2, rotate: -45 }}
-                    animate={{ opacity: 1, scale: 1, rotate: 360 }}
-                    exit={{ opacity: 0, scale: 0.2, rotate: 0 }}
-                    transition={{
-                      opacity: { duration: 0.35 },
-                      scale: { type: 'spring', stiffness: 140, damping: 16 },
-                      rotate: { duration: 28, repeat: Infinity, ease: 'linear' },
-                    }}
-                    className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center"
-                  >
-                    {[
-                      { label: 'React', color: 'border-cyan-400/50 text-cyan-300', angle: 0 },
-                      { label: 'AI / LLM', color: 'border-violet-400/50 text-violet-300', angle: 45 },
-                      { label: 'Node.js', color: 'border-emerald-400/50 text-emerald-300', angle: 90 },
-                      { label: 'TypeScript', color: 'border-sky-400/50 text-sky-300', angle: 135 },
-                      { label: 'Python', color: 'border-amber-400/50 text-amber-300', angle: 180 },
-                      { label: 'Cloud', color: 'border-indigo-400/50 text-indigo-300', angle: 225 },
-                      { label: 'Next.js', color: 'border-white/40 text-white', angle: 270 },
-                      { label: 'Docker', color: 'border-blue-400/50 text-blue-300', angle: 315 },
-                    ].map((tech) => {
-                      const rad = (tech.angle * Math.PI) / 180;
-                      const radius = 155;
-                      const x = Math.round(Math.cos(rad) * radius);
-                      const y = Math.round(Math.sin(rad) * radius);
-                      return (
-                        <motion.span
-                          key={tech.label}
-                          initial={{ x: 0, y: 0, scale: 0, opacity: 0 }}
-                          animate={{ x, y, scale: 1, opacity: 1 }}
-                          exit={{ x: 0, y: 0, scale: 0, opacity: 0 }}
-                          transition={{ type: 'spring', stiffness: 160, damping: 16 }}
-                          className={`absolute rounded-full border bg-[#0e0e16]/90 px-3 py-1 font-mono text-[11px] font-semibold shadow-lg backdrop-blur-md ${tech.color}`}
-                        >
-                          {tech.label}
-                        </motion.span>
-                      );
-                    })}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-              {/* Ambient Glow */}
-              <div
+            <div className="relative flex h-[380px] w-[380px] items-center justify-center sm:h-[480px] sm:w-[480px]">
+              {/* Pulsing Ambient Glow */}
+              <motion.div
                 aria-hidden="true"
-                className="absolute inset-6 rounded-full opacity-60 blur-3xl"
+                animate={{ scale: [1, 1.18, 1], opacity: [0.55, 0.92, 0.55] }}
+                transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute inset-4 rounded-full blur-3xl"
                 style={{
                   background:
-                    'radial-gradient(circle, rgba(139,92,246,0.55) 0%, rgba(56,189,248,0.28) 45%, rgba(234,88,12,0.18) 80%, transparent 100%)',
+                    'radial-gradient(circle, rgba(139,92,246,0.65) 0%, rgba(56,189,248,0.35) 45%, rgba(234,88,12,0.22) 80%, transparent 100%)',
                 }}
               />
 
-              {/* Custom Futuristic SVG Orbital Neural Core */}
-              <svg
-                viewBox="0 0 400 400"
-                className="relative z-10 h-full w-full drop-shadow-[0_0_35px_rgba(139,92,246,0.35)]"
-                fill="none"
-              >
-                <defs>
-                  <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stopColor="#FFFFFF" />
-                    <stop offset="28%" stopColor="#A78BFA" />
-                    <stop offset="65%" stopColor="#6D28D9" stopOpacity="0.65" />
-                    <stop offset="100%" stopColor="#08080C" stopOpacity="0" />
-                  </radialGradient>
-                  <linearGradient id="ringViolet" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#38BDF8" />
-                    <stop offset="50%" stopColor="#8B5CF6" />
-                    <stop offset="100%" stopColor="#F97316" />
-                  </linearGradient>
-                </defs>
-
-                {/* Outer dashed telemetry ring (slow clockwise rotation) */}
-                <g>
-                  <animateTransform
-                    attributeName="transform"
-                    type="rotate"
-                    from="0 200 200"
-                    to="360 200 200"
-                    dur="48s"
-                    repeatCount="indefinite"
-                  />
-                  <circle
-                    cx="200"
-                    cy="200"
-                    r="172"
-                    stroke="rgba(255,255,255,0.14)"
-                    strokeWidth="1"
-                    strokeDasharray="4 8"
-                  />
-                </g>
-
-                {/* Tilted 3D Orbital Ring 1 + Nodes (clockwise rotation) */}
-                <g>
-                  <animateTransform
-                    attributeName="transform"
-                    type="rotate"
-                    from="0 200 200"
-                    to="360 200 200"
-                    dur="24s"
-                    repeatCount="indefinite"
-                  />
-                  <ellipse
-                    cx="200"
-                    cy="200"
-                    rx="156"
-                    ry="58"
-                    transform="rotate(-24 200 200)"
-                    stroke="url(#ringViolet)"
-                    strokeWidth="1.75"
-                    strokeOpacity="0.85"
-                  />
-                  <circle cx="338" cy="140" r="5" fill="#38BDF8" />
-                  <circle cx="62" cy="260" r="5" fill="#F97316" />
-                </g>
-
-                {/* Tilted 3D Orbital Ring 2 + Nodes (counter-clockwise rotation) */}
-                <g>
-                  <animateTransform
-                    attributeName="transform"
-                    type="rotate"
-                    from="360 200 200"
-                    to="0 200 200"
-                    dur="30s"
-                    repeatCount="indefinite"
-                  />
-                  <ellipse
-                    cx="200"
-                    cy="200"
-                    rx="156"
-                    ry="58"
-                    transform="rotate(28 200 200)"
-                    stroke="rgba(56, 189, 248, 0.55)"
-                    strokeWidth="1.25"
-                    strokeDasharray="10 6"
-                  />
-                  <circle cx="290" cy="296" r="4" fill="#A78BFA" />
-                  <circle cx="110" cy="106" r="4" fill="#FFFFFF" />
-                </g>
-
-                <ellipse
-                  cx="200"
-                  cy="200"
-                  rx="120"
-                  ry="120"
-                  stroke="rgba(167, 139, 250, 0.3)"
-                  strokeWidth="1"
-                />
-
-                {/* Glowing Neural Core */}
-                <motion.circle
-                  cx="200"
-                  cy="200"
-                  r="88"
-                  fill="url(#coreGrad)"
-                  animate={{ scale: [1, 1.06, 1] }}
-                  transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                  style={{ transformOrigin: '200px 200px', transformBox: 'view-box' }}
-                />
-
-                {/* Inner Geometric Octagons (gentle counter-rotation) */}
-                <g>
-                  <animateTransform
-                    attributeName="transform"
-                    type="rotate"
-                    from="0 200 200"
-                    to="360 200 200"
-                    dur="36s"
-                    repeatCount="indefinite"
-                  />
-                  <polygon
-                    points="200,136 245,155 264,200 245,245 200,264 155,245 136,200 155,155"
-                    stroke="rgba(255,255,255,0.65)"
-                    strokeWidth="1.25"
-                    fill="rgba(124, 92, 255, 0.14)"
-                  />
-                </g>
-                <g>
-                  <animateTransform
-                    attributeName="transform"
-                    type="rotate"
-                    from="360 200 200"
-                    to="0 200 200"
-                    dur="22s"
-                    repeatCount="indefinite"
-                  />
-                  <polygon
-                    points="200,156 231,169 244,200 231,231 200,244 169,231 156,200 169,169"
-                    stroke="#38BDF8"
-                    strokeWidth="1"
-                    fill="rgba(56, 189, 248, 0.08)"
-                  />
-                </g>
-              </svg>
-
-              {/* Floating Tech Badges */}
+              {/* Secondary Inner Glowing Light */}
               <motion.div
-                animate={{ y: [-5, 5, -5] }}
-                transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute top-8 right-2 rounded-full border border-white/15 bg-[#12121a]/90 px-3 py-1.5 text-[11px] font-medium text-cyan-300 backdrop-blur-md"
-              >
-                AI &amp; Neural Systems
-              </motion.div>
+                aria-hidden="true"
+                animate={{ scale: [1.08, 0.95, 1.08], opacity: [0.35, 0.75, 0.35] }}
+                transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute inset-16 rounded-full blur-2xl"
+                style={{
+                  background:
+                    'radial-gradient(circle, rgba(168,85,247,0.6) 0%, rgba(59,130,246,0.3) 60%, transparent 100%)',
+                }}
+              />
+
+              {/* 3D Animated Hero Visual */}
               <motion.div
-                animate={{ y: [5, -5, 5] }}
-                transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute bottom-10 left-0 rounded-full border border-white/15 bg-[#12121a]/90 px-3 py-1.5 text-[11px] font-medium text-violet-300 backdrop-blur-md"
+                style={{ perspective: 1000 }}
+                initial={{ opacity: 0, scale: 0.92 }}
+                animate={{ opacity: 1, scale: 1, y: [0, -10, 0], rotate: [-1.5, 1.5, -1.5] }}
+                transition={{
+                  opacity: { duration: 0.6, ease: 'easeOut' },
+                  scale: { duration: 0.6, ease: 'easeOut' },
+                  y: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
+                  rotate: { duration: 7, repeat: Infinity, ease: 'easeInOut' },
+                }}
+                className="relative z-10 flex h-full w-full -translate-x-6 items-center justify-center"
               >
-                Full-Stack &amp; Cloud
+                <img
+                  src="/images/tech_school_hero.png"
+                  alt="E26 Tech School 3D Architecture"
+                  className="h-full w-full scale-150 object-contain drop-shadow-[0_0_36px_rgba(139,92,246,0.5)]"
+                />
+                {/* Inner Core Light */}
+                <motion.div
+                  aria-hidden="true"
+                  animate={{ opacity: [0.3, 0.95, 0.3], scale: [0.85, 1.18, 0.85] }}
+                  transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+                  className="pointer-events-none absolute left-1/2 top-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl mix-blend-screen"
+                  style={{
+                    background:
+                      'radial-gradient(circle, rgba(216,180,254,0.95) 0%, rgba(139,92,246,0.75) 40%, rgba(56,189,248,0.4) 70%, transparent 100%)',
+                  }}
+                />
               </motion.div>
+
             </div>
           </div>
         </div>

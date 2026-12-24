@@ -5,6 +5,7 @@ import { MilestonesSection } from './components/MilestonesSection';
 import { StoryHorizontalSection } from './components/StoryHorizontalSection';
 import { BrandsMarqueeSection } from './components/BrandsMarqueeSection';
 import { FeaturedWorkStackSection } from './components/FeaturedWorkStackSection';
+import { OurWorkPage } from './components/OurWorkPage';
 import { ReadyToScaleSection } from './components/ReadyToScaleSection';
 import { WhatWeDeliverSection } from './components/WhatWeDeliverSection';
 import { RecognitionDeckSection } from './components/RecognitionDeckSection';
@@ -26,7 +27,7 @@ import { InternshipPage } from './components/InternshipPage';
 import { AboutPage } from './components/AboutPage';
 
 interface AppRoute {
-  view: 'home' | 'services' | 'careers' | 'training' | 'contact' | 'blogs' | 'success-story' | 'about';
+  view: 'home' | 'services' | 'careers' | 'training' | 'contact' | 'blogs' | 'success-story' | 'about' | 'our-work';
   slug: string | null;
   school?: SchoolId | null;
   careersFocus?: 'internship' | 'hiring' | null;
@@ -34,6 +35,9 @@ interface AppRoute {
 }
 
 const parseHashRoute = (hash: string): AppRoute => {
+  if (hash === '#/our-work' || hash === '#/our-work/') {
+    return { view: 'our-work', slug: null };
+  }
   if (hash === '#/about' || hash === '#/about/') {
     return { view: 'about', slug: null };
   }
@@ -221,7 +225,9 @@ export function App() {
       return;
     }
     if (key === 'our-work') {
-      navigateHomeAndScroll('featured-work');
+      window.location.hash = '#/our-work';
+      setRoute({ view: 'our-work', slug: null });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (key === 'about') {
@@ -256,6 +262,7 @@ export function App() {
 
   const hideNavbar =
     route.view === 'training' ||
+    (route.view === 'careers' && route.careersFocus === 'internship') ||
     (route.view === 'home' &&
       (isFullscreenReel ||
         isReadySectionActive ||
@@ -276,7 +283,7 @@ export function App() {
         hideNavbar || darkNavbar ? 'bg-black text-white' : 'bg-white text-zinc-950'
       }`}
     >
-      {route.view !== 'training' && (
+      {route.view !== 'training' && !(route.view === 'careers' && route.careersFocus === 'internship') && (
         <Navbar
           onAction={handleNavbarAction}
           activeRouteKey={activeRouteKey}
@@ -321,6 +328,8 @@ export function App() {
         <SuccessStoryPage />
       ) : route.view === 'blogs' ? (
         <BlogsPage />
+      ) : route.view === 'our-work' ? (
+        <OurWorkPage onBackHome={() => navigateHomeAndScroll()} />
       ) : route.view === 'about' ? (
         <main>
           <AboutPage

@@ -174,7 +174,7 @@ export const TrainingNavbar: React.FC<TrainingNavbarProps> = ({
                 onClick={() => setSchoolsOpen((prev) => !prev)}
                 className={navLinkClass(Boolean(activeSchool) || activeSection === 'schools' || schoolsOpen)}
               >
-                <span>Courses</span>
+                <span>Schools</span>
                 <ChevronDown
                   className={`h-3.5 w-3.5 transition-transform duration-200 ${
                     schoolsOpen ? 'rotate-180' : ''
@@ -256,17 +256,6 @@ export const TrainingNavbar: React.FC<TrainingNavbarProps> = ({
                 )}
               </AnimatePresence>
             </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                window.location.hash = '#/careers/training/tech';
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className={navLinkClass(false)}
-            >
-              Projects
-            </button>
 
             <button
               type="button"

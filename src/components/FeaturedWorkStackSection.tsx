@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { motion, useScroll, useTransform, MotionValue, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, Grid, X } from 'lucide-react';
 
-interface ProjectData {
+export interface ProjectData {
   id: string;
   brand: string;
   brandTag: string;
@@ -16,7 +16,59 @@ interface ProjectData {
   liveUrl: string;
 }
 
-const PROJECTS: ProjectData[] = [
+export const PROJECTS: ProjectData[] = [
+  {
+    id: 'adv-thajuddin',
+    brand: 'Adv. Thajuddin',
+    brandTag: 'Personal Portfolio · Legal',
+    topHook: 'Bespoke Legal Portfolio Crafted for Authority, Trust & Client Consultation.',
+    headlineBefore: 'Designing a Distinguished',
+    highlightText: 'Legal Presence',
+    highlightColor: 'bg-zinc-200 text-zinc-950',
+    headlineAfter: 'Built on Justice, Integrity & Commitment.',
+    image: '/images/work_thajuddin.jpg',
+    fallbackImage: '/images/work_thajuddin.jpg',
+    liveUrl: '#',
+  },
+  {
+    id: 'mabcs',
+    brand: 'MABCS',
+    brandTag: 'Building Maintenance & Rope Access',
+    topHook: 'Professional Building Cleaning, Rope Access & Technical Maintenance Solutions.',
+    headlineBefore: 'Elevating Cleanliness &',
+    highlightText: 'Preserving Excellence',
+    highlightColor: 'bg-orange-500 text-white',
+    headlineAfter: 'With Instant Quote & Service Booking.',
+    image: '/images/work_mabcs.jpg',
+    fallbackImage: '/images/work_mabcs.jpg',
+    liveUrl: '#',
+  },
+  {
+    id: 'e26-batch-manager',
+    brand: 'E26 Batch Manager',
+    brandTag: 'SaaS · Internship Operations',
+    topHook: 'Every Batch, Student & Certificate Managed in One Calm, Unified Platform.',
+    headlineBefore: 'Streamlining Operations With',
+    highlightText: 'Zero Guesswork',
+    highlightColor: 'bg-indigo-500 text-white',
+    headlineAfter: 'For Batches, Fees & Attendance.',
+    image: '/images/work_batch_manager.jpg',
+    fallbackImage: '/images/work_batch_manager.jpg',
+    liveUrl: '#',
+  },
+  {
+    id: 'restaurantos',
+    brand: 'RestaurantOS',
+    brandTag: 'Hospitality · POS & Operations',
+    topHook: 'Orders, Kitchen, Staff, Inventory, Billing & Reports in One Place.',
+    headlineBefore: 'Run Your Restaurant &',
+    highlightText: 'Grow Every Outlet',
+    highlightColor: 'bg-rose-700 text-white',
+    headlineAfter: 'From One Unified System.',
+    image: '/images/work_restaurantos.jpg',
+    fallbackImage: '/images/work_restaurantos.jpg',
+    liveUrl: '#',
+  },
   {
     id: 'lamiya-alkhaleej',
     brand: 'Lamiya Alkhaleej',
@@ -26,8 +78,8 @@ const PROJECTS: ProjectData[] = [
     highlightText: '180ms Speed',
     highlightColor: 'bg-emerald-500 text-zinc-950',
     headlineAfter: '& Seamless B2B Discovery.',
-    image: 'https://image.thum.io/get/width/1200/crop/800/https://www.lamiyaalkhaleej.com/',
-    fallbackImage: '/images/projects.jpg',
+    image: '/images/work_lamiya.png',
+    fallbackImage: '/images/work_lamiya.png',
     liveUrl: 'https://www.lamiyaalkhaleej.com/',
   },
   {
@@ -39,8 +91,8 @@ const PROJECTS: ProjectData[] = [
     highlightText: '+140% Leads',
     highlightColor: 'bg-amber-400 text-zinc-950',
     headlineAfter: 'With Instant Booking Flows.',
-    image: 'https://image.thum.io/get/width/1200/crop/800/https://www.abrarcaterers.com/',
-    fallbackImage: '/images/projects.jpg',
+    image: '/images/work_abrar.png',
+    fallbackImage: '/images/work_abrar.png',
     liveUrl: 'https://www.abrarcaterers.com/',
   },
   {
@@ -78,8 +130,8 @@ const PROJECTS: ProjectData[] = [
     highlightText: 'Digital Experiences',
     highlightColor: 'bg-lime-400 text-zinc-950',
     headlineAfter: 'That Scale Effortlessly.',
-    image: 'https://image.thum.io/get/width/1200/crop/800/https://brightleaf.com/',
-    fallbackImage: '/images/projects.jpg',
+    image: '/images/work_brightleaf.png',
+    fallbackImage: '/images/work_brightleaf.png',
     liveUrl: 'https://brightleaf.com/',
   },
   {
@@ -104,8 +156,8 @@ const PROJECTS: ProjectData[] = [
     highlightText: 'Rank #1',
     highlightColor: 'bg-violet-400 text-zinc-950',
     headlineAfter: 'With Instant Service Booking.',
-    image: 'https://image.thum.io/get/width/1200/crop/800/https://cleanpro-seven.vercel.app/',
-    fallbackImage: '/images/projects.jpg',
+    image: '/images/work_cleanpro.png',
+    fallbackImage: '/images/work_cleanpro.png',
     liveUrl: 'https://cleanpro-seven.vercel.app/',
   },
 ];
@@ -116,6 +168,7 @@ interface StackedCardProps {
   total: number;
   progress: MotionValue<number>;
   onExploreClick: () => void;
+  imageFit?: 'cover' | 'contain';
 }
 
 const StackedCard: React.FC<StackedCardProps> = ({
@@ -124,6 +177,7 @@ const StackedCard: React.FC<StackedCardProps> = ({
   total,
   progress,
   onExploreClick,
+  imageFit = 'cover',
 }) => {
   const start = index / total;
   const end = Math.min(1, (index + 1.2) / total);
@@ -137,7 +191,7 @@ const StackedCard: React.FC<StackedCardProps> = ({
     >
       <motion.div
         style={{ scale }}
-        className="relative flex h-[82vh] min-h-[540px] max-h-[820px] w-full max-w-[96vw] flex-col overflow-hidden rounded-[26px] bg-zinc-950 text-white shadow-[0_24px_70px_rgba(0,0,0,0.28)] sm:max-w-[94vw]"
+        className="relative flex h-[82vh] min-h-[540px] max-h-[820px] w-full max-w-[96vw] flex-col overflow-hidden rounded-[26px] bg-zinc-950 text-white sm:max-w-[94vw]"
       >
         <img
           src={card.image}
@@ -148,9 +202,11 @@ const StackedCard: React.FC<StackedCardProps> = ({
               target.src = card.fallbackImage;
             }
           }}
-          className="absolute inset-0 h-full w-full object-cover object-top"
+          className={`absolute inset-0 h-full w-full ${
+            imageFit === 'contain' ? 'object-fill' : 'object-cover object-top'
+          }`}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-black/15" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
 
         {/* Top Frosted Header Strip inside Card */}
         <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-6 py-4 backdrop-blur-md sm:px-10">
@@ -169,17 +225,7 @@ const StackedCard: React.FC<StackedCardProps> = ({
         </div>
 
         {/* Main Card Body */}
-        <div className="relative z-20 flex min-h-0 flex-1 flex-col justify-between p-6 sm:p-12">
-          <div className="my-auto max-w-2xl space-y-5">
-            <h3 className="font-heading text-3xl font-semibold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]">
-              {card.headlineBefore}{' '}
-              <span className={`my-1 inline-block rounded-lg px-3 py-0.5 font-bold ${card.highlightColor}`}>
-                {card.highlightText}
-              </span>{' '}
-              {card.headlineAfter}
-            </h3>
-          </div>
-
+        <div className="relative z-20 flex min-h-0 flex-1 flex-col justify-end p-6 sm:p-12">
           {/* Bottom Bar inside Card */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             <span className="font-mono text-xs text-zinc-400">
@@ -195,15 +241,6 @@ const StackedCard: React.FC<StackedCardProps> = ({
                 <Grid className="h-3.5 w-3.5" />
                 Explore Projects ({total})
               </button>
-
-              <a
-                href={card.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/40 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur transition hover:border-green-400 hover:bg-green-500 hover:text-zinc-950"
-              >
-                View Live <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
             </div>
           </div>
         </div>
@@ -220,11 +257,26 @@ const StackedCard: React.FC<StackedCardProps> = ({
 
 interface FeaturedWorkStackSectionProps {
   darkBg?: boolean;
+  extraProjects?: ProjectData[];
+  heading?: string;
+  subheading?: React.ReactNode;
+  imageFit?: 'cover' | 'contain';
 }
 
 export const FeaturedWorkStackSection: React.FC<FeaturedWorkStackSectionProps> = ({
   darkBg = false,
+  extraProjects = [],
+  heading = "Software You'll Notice",
+  subheading = (
+    <>
+      Interfaces that convert. Code that stays fast.
+      <br />
+      Systems that move your business forward.
+    </>
+  ),
+  imageFit = 'cover',
 }) => {
+  const allProjects = [...extraProjects, ...PROJECTS];
   const containerRef = useRef<HTMLDivElement>(null);
   const [showAllModal, setShowAllModal] = useState(false);
 
@@ -248,29 +300,28 @@ export const FeaturedWorkStackSection: React.FC<FeaturedWorkStackSectionProps> =
             darkBg ? 'text-white' : 'text-zinc-950'
           }`}
         >
-          Software You&apos;ll Notice
+          {heading}
         </h2>
         <p
           className={`mx-auto mt-3 max-w-2xl text-base leading-relaxed sm:text-lg lg:text-xl ${
             darkBg ? 'text-zinc-400' : 'text-zinc-600'
           }`}
         >
-          Interfaces that convert. Code that stays fast.
-          <br />
-          Systems that move your business forward.
+          {subheading}
         </p>
       </div>
 
       {/* Stacking Cards Scroll Track */}
       <div className="mx-auto flex flex-col gap-12 px-2 sm:gap-16 sm:px-4">
-        {PROJECTS.map((card, idx) => (
+        {allProjects.map((card, idx) => (
           <StackedCard
             key={card.id}
             card={card}
             index={idx}
-            total={PROJECTS.length}
+            total={allProjects.length}
             progress={scrollYProgress}
             onExploreClick={() => setShowAllModal(true)}
+            imageFit={imageFit}
           />
         ))}
       </div>
@@ -299,7 +350,7 @@ export const FeaturedWorkStackSection: React.FC<FeaturedWorkStackSectionProps> =
                     All Featured Projects
                   </h3>
                   <p className="mt-1 text-sm text-zinc-400">
-                    Explore all 7 live client builds by E26 Media.
+                    Explore all {allProjects.length} live client builds by E26 Media.
                   </p>
                 </div>
                 <button
@@ -313,7 +364,7 @@ export const FeaturedWorkStackSection: React.FC<FeaturedWorkStackSectionProps> =
               </div>
 
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {PROJECTS.map((project) => (
+                {allProjects.map((project) => (
                   <div
                     key={project.id}
                     className="group overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/60 transition hover:border-zinc-600"
@@ -328,7 +379,9 @@ export const FeaturedWorkStackSection: React.FC<FeaturedWorkStackSectionProps> =
                             target.src = project.fallbackImage;
                           }
                         }}
-                        className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-105"
+                        className={`h-full w-full ${
+                          imageFit === 'contain' ? 'object-contain object-center' : 'object-cover object-top'
+                        } transition duration-300 group-hover:scale-105`}
                       />
                       <span className="absolute left-3 top-3 rounded-full border border-white/20 bg-black/60 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-200 backdrop-blur">
                         {project.brandTag}
