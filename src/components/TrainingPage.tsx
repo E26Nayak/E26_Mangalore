@@ -1386,7 +1386,7 @@ export const TrainingPage: React.FC<TrainingPageProps> = ({
 
       {/* Floating Bottom-Right Hiring + WhatsApp Bar (Screenshot 5 reference) */}
       <div
-        className={`fixed right-5 z-40 flex flex-col items-end gap-2.5 ${
+        className={`fixed right-5 z-[100] flex flex-col items-end gap-2.5 ${
           activeSchool ? 'bottom-20' : 'bottom-5'
         }`}
       >
@@ -1397,7 +1397,7 @@ export const TrainingPage: React.FC<TrainingPageProps> = ({
           target="_blank"
           rel="noopener noreferrer"
           aria-label="WhatsApp E26 Academy"
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-green-600/30 transition hover:scale-110"
+          className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-[#25D366]/65 text-white shadow-lg shadow-green-600/20 backdrop-blur-md transition hover:scale-110 hover:bg-[#25D366]/85"
         >
           <MessageCircle className="h-5 w-5" />
         </a>
@@ -1718,7 +1718,7 @@ export const TrainingPage: React.FC<TrainingPageProps> = ({
           type="button"
           onClick={() => handleSelectSchool(null)}
           title="Back to E26 Academy"
-          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#12121a]/95 px-4 py-2.5 text-xs font-bold tracking-wide text-white shadow-2xl backdrop-blur-md transition hover:border-violet-400 hover:bg-[#1a1a26]"
+          className="fixed bottom-5 right-5 z-[100] inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#12121a]/55 px-4 py-2.5 text-xs font-bold tracking-wide text-white shadow-2xl backdrop-blur-md transition hover:border-violet-400 hover:bg-[#1a1a26]/85"
         >
           <span>E26</span>
           <CornerUpLeft className="h-3.5 w-3.5 text-violet-400" />

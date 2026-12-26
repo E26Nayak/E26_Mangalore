@@ -300,140 +300,117 @@ const DesignCourseStackCard: React.FC<DesignCourseStackCardProps> = ({
 }) => {
   const start = index / total;
   const end = Math.min(1, (index + 1.15) / total);
-  const scale = useTransform(progress, [start, end], [1, index === total - 1 ? 1 : 0.935]);
-  const rotate = useTransform(progress, [start, end], [0, index % 2 === 0 ? -1 : 1]);
-  const imgParallax = useTransform(progress, [Math.max(0, start - 0.15), end], [24, -18]);
+  const scale = useTransform(progress, [start, end], [1, 0.96]);
+  const imgParallax = useTransform(progress, [Math.max(0, start - 0.15), end], [14, -10]);
 
   return (
     <div
       id={`course-${course.id}`}
-      className="sticky mb-8 sm:mb-12"
+      className="sticky mb-8 sm:mb-10"
       style={{
-        top: `${Math.min(index, 4) * 10}px`,
+        top: `${88 + Math.min(index, 4) * 16}px`,
         zIndex: 50 + index,
       }}
     >
       <motion.div
         style={{
           scale,
-          rotate,
           backgroundColor: course.bannerColor,
         }}
-        className="flex min-h-screen w-full items-center overflow-hidden rounded-[2.5rem] px-6 py-12 text-white shadow-[0_24px_75px_rgba(0,0,0,0.22)] sm:px-14 sm:py-16 lg:px-24"
+        className="relative flex min-h-[420px] w-full items-center overflow-hidden rounded-3xl border border-white/15 px-6 py-10 text-white shadow-[0_20px_60px_rgba(0,0,0,0.22)] sm:px-12 sm:py-12 lg:min-h-[460px] lg:px-16"
       >
-          <div className="mx-auto grid w-full max-w-[1320px] items-center gap-8 lg:grid-cols-12">
-            {/* Left Content */}
-            <div className="lg:col-span-7">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <span className="inline-flex items-center gap-2.5 rounded-full bg-white px-4 py-1.5 text-xs font-bold text-zinc-950 shadow-sm">
-                  <span>{course.mode}</span>
-                  <span
-                    className="h-3.5 w-[2px]"
-                    style={{ backgroundColor: course.bannerColor }}
-                  />
-                  <span>{course.duration}</span>
-                </span>
-                <span className="font-mono text-xs font-bold uppercase tracking-widest text-white/80">
-                  Track {course.code}
-                </span>
-              </div>
+        {/* Subtle gradient depth overlay so bright brand colors look refined */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-black/20 via-transparent to-black/35"
+        />
 
-              <div className="relative mt-6 inline-block">
-                <h3 className="font-heading text-3xl font-bold leading-[1.08] sm:text-4xl lg:text-5xl">
-                  {course.title}
-                </h3>
-                {/* Animated Doodle Spark */}
-                <motion.svg
-                  viewBox="0 0 32 32"
-                  className="ml-2 inline-block h-7 w-7 align-top text-white"
-                  fill="none"
-                  animate={{ rotate: [0, 12, -8, 0], scale: [1, 1.12, 1] }}
-                  transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
-                >
-                  <path
-                    d="M16 2 L19 13 L30 16 L19 19 L16 30 L13 19 L2 16 L13 13 Z"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinejoin="round"
-                  />
-                </motion.svg>
-              </div>
-
-              {/* Animated Hand-drawn SVG Squiggle Draw */}
-              <svg className="mt-2.5 h-4 w-56" viewBox="0 0 220 16" fill="none">
-                <motion.path
-                  d="M4 11 C46 3, 86 14, 128 6 C164 1, 192 12, 216 7"
-                  stroke="#ffffff"
-                  strokeWidth="3.8"
-                  strokeLinecap="round"
-                  strokeDasharray={240}
-                  initial={{ strokeDashoffset: 240, opacity: 0.3 }}
-                  whileInView={{ strokeDashoffset: 0, opacity: 1 }}
-                  viewport={{ once: true, amount: 0.5 }}
-                  transition={{ duration: 0.9, ease: 'easeOut' }}
+        <div className="relative z-10 mx-auto grid w-full max-w-[1200px] items-center gap-10 lg:grid-cols-12">
+          {/* Left Content */}
+          <div className="lg:col-span-7">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-2.5 rounded-full bg-white px-4 py-1.5 text-xs font-bold text-zinc-950 shadow-sm">
+                <span>{course.mode}</span>
+                <span
+                  className="h-3.5 w-[2px]"
+                  style={{ backgroundColor: course.bannerColor }}
                 />
-              </svg>
+                <span>{course.duration}</span>
+              </span>
+              <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-xs font-semibold uppercase tracking-widest text-white/90 backdrop-blur-sm">
+                Track {course.code}
+              </span>
+            </div>
 
-              <p className="mt-5 max-w-xl text-sm font-medium leading-relaxed text-white sm:text-base">
-                {course.description}
+            <h3 className="mt-6 font-heading text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
+              {course.title}
+            </h3>
+
+            <p className="mt-4 max-w-xl text-sm font-medium leading-relaxed text-white/90 sm:text-base">
+              {course.description}
+            </p>
+
+            {/* Time Period Pill Strip */}
+            <div className="mt-5 inline-flex flex-wrap items-center gap-2 rounded-xl border border-white/20 bg-black/25 px-4 py-2 text-xs font-semibold text-white backdrop-blur-sm">
+              <span className="uppercase tracking-wider text-white/75">Time Period:</span>
+              <span>3 Months (2+1)</span>
+              <span className="text-white/40">|</span>
+              <span>6 Months (4+2)</span>
+            </div>
+
+            {/* Authentic Dock-Style Tool Tiles */}
+            <div className="mt-6">
+              <p className="text-xs font-bold uppercase tracking-wider text-white/80">
+                Tools you will Study
               </p>
-
-              {/* Time Period Pill Strip */}
-              <div className="mt-5 inline-flex flex-wrap items-center gap-2 rounded-2xl border border-white/25 bg-black/25 px-4 py-2 text-xs font-bold text-white backdrop-blur-sm">
-                <span className="uppercase tracking-wider opacity-80">Time Period:</span>
-                <span>3 MONTHS (2+1)</span>
-                <span className="opacity-40">|</span>
-                <span>6 MONTHS (4+2)</span>
-              </div>
-
-              {/* Authentic Dock-Style Tool Tiles */}
-              <div className="mt-6">
-                <p className="text-xs font-bold uppercase tracking-wider text-white/90">
-                  Tools you will Study
-                </p>
-                <div className="mt-3 flex flex-wrap gap-2.5">
-                  {course.tools.map((tool) => {
-                    const style = TOOL_BADGE_STYLES[tool] ?? {
-                      bg: '#18181B',
-                      fg: '#FFFFFF',
-                    };
-                    return (
-                      <motion.span
-                        key={tool}
-                        whileHover={{ y: -3, scale: 1.06 }}
-                        style={{
-                          backgroundColor: style.bg,
-                          color: style.fg,
-                          borderColor: style.ring ?? 'rgba(255,255,255,0.2)',
-                        }}
-                        className="inline-flex h-11 min-w-[46px] items-center justify-center rounded-xl border px-3 text-xs font-extrabold tracking-tight shadow-md"
-                        title={tool}
-                      >
-                        {style.label ?? tool}
-                      </motion.span>
-                    );
-                  })}
-                </div>
+              <div className="mt-2.5 flex flex-wrap gap-2.5">
+                {course.tools.map((tool) => {
+                  const style = TOOL_BADGE_STYLES[tool] ?? {
+                    bg: '#18181B',
+                    fg: '#FFFFFF',
+                  };
+                  return (
+                    <motion.span
+                      key={tool}
+                      whileHover={{ y: -2, scale: 1.04 }}
+                      style={{
+                        backgroundColor: style.bg,
+                        color: style.fg,
+                        borderColor: style.ring ?? 'rgba(255,255,255,0.2)',
+                      }}
+                      className="inline-flex h-10 min-w-[44px] items-center justify-center rounded-xl border px-3 text-xs font-bold tracking-tight shadow-sm"
+                      title={tool}
+                    >
+                      {style.label ?? tool}
+                    </motion.span>
+                  );
+                })}
               </div>
             </div>
 
-            {/* Right CTA + Pop-Art Animated Illustration */}
-            <div className="flex flex-col items-center justify-between gap-6 lg:col-span-5 lg:items-end">
+            <div className="mt-7">
               <button
                 type="button"
                 onClick={() => onExplore(course)}
                 style={{ backgroundColor: course.accentPillColor }}
-                className="inline-flex items-center gap-2.5 rounded-full border border-white/25 px-7 py-3.5 text-sm font-bold text-white shadow-xl transition hover:scale-105 hover:brightness-110"
+                className="inline-flex items-center gap-2.5 rounded-full border border-white/25 px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:scale-[1.03] hover:brightness-110"
               >
                 Explore Now <ArrowRight className="h-4 w-4" />
               </button>
-
-              <motion.div style={{ y: imgParallax }} className="flex w-full justify-center lg:justify-end">
-                <SchoolIllustration type={course.illustrationType} />
-              </motion.div>
             </div>
           </div>
-        </motion.div>
+
+          {/* Right Framed Illustration */}
+          <div className="flex justify-center lg:col-span-5 lg:justify-end">
+            <motion.div
+              style={{ y: imgParallax }}
+              className="flex w-full max-w-[340px] items-center justify-center rounded-2xl border border-white/15 bg-white/10 p-8 shadow-inner backdrop-blur-md"
+            >
+              <SchoolIllustration type={course.illustrationType} />
+            </motion.div>
+          </div>
+        </div>
+      </motion.div>
     </div>
   );
 };
@@ -795,28 +772,60 @@ const DESIGN_FAQS = [
           </section>
 
           {/* Dark "Pick One to Explore" Strip */}
-          <section className="sticky top-0 z-[60] flex min-h-[120vh] items-center justify-center bg-black px-6 py-24 text-white sm:px-8">
+          <section className="relative z-[60] flex min-h-screen items-center justify-center overflow-hidden bg-zinc-950 px-6 py-28 text-white sm:px-8 sm:py-36">
+            {/* Subtle ambient glow */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(124,58,237,0.18),transparent_60%),radial-gradient(ellipse_at_bottom_right,rgba(255,59,0,0.12),transparent_55%)]"
+            />
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
+              viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.5, ease: 'easeOut' }}
-              className="mx-auto max-w-5xl text-center"
+              className="relative z-10 mx-auto max-w-6xl"
             >
-              <h2 className="font-heading text-5xl font-bold tracking-tight sm:text-6xl lg:text-7xl">
-                Pick One to <span className="font-serif italic font-normal">Explore</span>
-              </h2>
-              <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
+              <div className="text-center">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-white/80">
+                  Choose Your Specialisation
+                </span>
+                <h2 className="mt-5 font-heading text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+                  Pick One to <span className="font-serif italic font-normal text-violet-400">Explore</span>
+                </h2>
+                <p className="mx-auto mt-4 max-w-xl text-sm text-zinc-400 sm:text-base">
+                  Select a creative track below to jump straight to its curriculum, tools, and portfolio outcomes.
+                </p>
+              </div>
+
+              <div className="mt-12 grid gap-5 md:grid-cols-3">
                 {school.courses.map((course) => (
                   <button
                     key={course.id}
                     type="button"
                     onClick={() => scrollToCourseCard(course.id)}
-                    style={{ borderColor: course.bannerColor }}
-                    className="inline-flex items-center gap-3 rounded-full border-2 bg-zinc-950 px-7 py-4 text-base font-medium text-white transition-transform hover:-translate-y-0.5 hover:bg-white/10 sm:text-lg"
+                    className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.08]"
                   >
-                    <span>{course.title}</span>
-                    <ArrowRight className="h-5 w-5 opacity-80" />
+                    {/* Top colored accent bar */}
+                    <span
+                      className="absolute inset-x-0 top-0 h-1 transition-opacity duration-300 group-hover:opacity-100"
+                      style={{ backgroundColor: course.bannerColor }}
+                    />
+                    <div>
+                      <div className="flex items-center justify-between text-xs font-semibold text-zinc-400">
+                        <span className="font-mono uppercase tracking-wider">Track {course.code}</span>
+                        <span>{course.duration}</span>
+                      </div>
+                      <h3 className="mt-4 font-heading text-2xl font-bold text-white">
+                        {course.title}
+                      </h3>
+                      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-zinc-400">
+                        {course.description}
+                      </p>
+                    </div>
+                    <div className="mt-6 flex items-center gap-2 text-sm font-semibold text-white">
+                      <span>Explore Track</span>
+                      <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                    </div>
                   </button>
                 ))}
               </div>

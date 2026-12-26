@@ -16,7 +16,6 @@ interface SiteFooterProps {
 }
 
 const EXPLORE_LINKS = [
-  { label: 'Hero & Showreel', href: '#hero' },
   { label: 'Milestones', href: '#milestones' },
   { label: 'Our Story', href: '#our-story' },
   { label: 'Brands & Systems', href: '#brands-work' },

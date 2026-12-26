@@ -10,7 +10,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({ onOpenConsult }) => 
   const [bubbleOpen, setBubbleOpen] = useState(false);
 
   return (
-    <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+    <div className="fixed bottom-5 right-5 z-[100] flex flex-col items-end gap-3">
       <AnimatePresence>
         {bubbleOpen && (
           <motion.div
@@ -69,7 +69,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({ onOpenConsult }) => 
         target="_blank"
         rel="noopener noreferrer"
         aria-label="WhatsApp E26 Media"
-        className="flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-green-600/25 transition-transform hover:scale-110"
+        className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-[#25D366]/65 text-white shadow-lg shadow-green-600/20 backdrop-blur-md transition-all hover:scale-110 hover:bg-[#25D366]/85"
       >
         <MessageCircle className="h-5 w-5" />
       </a>
@@ -79,7 +79,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({ onOpenConsult }) => 
         <button
           type="button"
           onClick={() => setBubbleOpen((v) => !v)}
-          className="hidden rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-900 shadow-lg transition hover:border-green-500 sm:inline-flex"
+          className="hidden rounded-full border border-zinc-200/70 bg-white/75 px-3.5 py-1.5 text-xs font-semibold text-zinc-900 shadow-lg backdrop-blur-md transition hover:border-green-500 hover:bg-white/95 sm:inline-flex"
         >
           Hi there..! 👋
         </button>
@@ -87,7 +87,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({ onOpenConsult }) => 
           type="button"
           onClick={() => setBubbleOpen((v) => !v)}
           aria-label="Open quick enquiry"
-          className="relative flex h-12 w-12 items-center justify-center rounded-full bg-zinc-950 text-white shadow-xl transition-transform hover:scale-110"
+          className="relative flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-zinc-950/60 text-white shadow-xl backdrop-blur-md transition-all hover:scale-110 hover:bg-zinc-950/85"
         >
           <Mail className="h-5 w-5" />
           <span className="absolute right-0.5 top-0.5 h-3 w-3 rounded-full border-2 border-white bg-green-500" />
