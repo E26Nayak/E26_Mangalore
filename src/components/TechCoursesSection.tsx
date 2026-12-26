@@ -313,9 +313,39 @@ export const TechCoursesSection: React.FC<TechCoursesSectionProps> = ({ onEnquir
                 </div>
               ) : (
                 <form
-                  onSubmit={(e) => {
+                  onSubmit={async (e) => {
                     e.preventDefault();
-                    setSubmitted(true);
+                    const formData = new FormData(e.currentTarget);
+
+                    try {
+                      const response = await fetch(
+                        'https://formsubmit.co/ajax/hr@e26media.com',
+                        {
+                          method: 'POST',
+                          headers: {
+                            'Content-Type': 'application/json',
+                            Accept: 'application/json',
+                          },
+                          body: JSON.stringify({
+                            Course: enquiryCourse,
+                            'Full Name': formData.get('name'),
+                            Email: formData.get('email'),
+                            'Phone / WhatsApp': formData.get('phone'),
+                            'Preferred Mode': formData.get('mode'),
+                            _subject: `New E26 Course Enquiry: ${enquiryCourse}`,
+                            _template: 'table',
+                          }),
+                        }
+                      );
+
+                      if (!response.ok) {
+                        return;
+                      }
+
+                      setSubmitted(true);
+                    } catch {
+                      // Keep modal open on network error
+                    }
                   }}
                   className="space-y-4"
                 >
@@ -325,6 +355,7 @@ export const TechCoursesSection: React.FC<TechCoursesSectionProps> = ({ onEnquir
                     </label>
                     <input
                       type="text"
+                      name="name"
                       required
                       placeholder="Enter your name"
                       className="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-violet-500"
@@ -337,6 +368,7 @@ export const TechCoursesSection: React.FC<TechCoursesSectionProps> = ({ onEnquir
                       </label>
                       <input
                         type="email"
+                        name="email"
                         required
                         placeholder="you@example.com"
                         className="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-violet-500"
@@ -348,6 +380,7 @@ export const TechCoursesSection: React.FC<TechCoursesSectionProps> = ({ onEnquir
                       </label>
                       <input
                         type="tel"
+                        name="phone"
                         required
                         placeholder="+91 98765 43210"
                         className="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-violet-500"
@@ -358,7 +391,10 @@ export const TechCoursesSection: React.FC<TechCoursesSectionProps> = ({ onEnquir
                     <label className="mb-1 block text-xs font-medium text-zinc-300">
                       Preferred Mode
                     </label>
-                    <select className="w-full rounded-xl border border-white/15 bg-[#0d0d14] px-4 py-2.5 text-sm text-white outline-none focus:border-violet-500">
+                    <select
+                      name="mode"
+                      className="w-full rounded-xl border border-white/15 bg-[#0d0d14] px-4 py-2.5 text-sm text-white outline-none focus:border-violet-500"
+                    >
                       <option>Online</option>
                       <option>Offline (Mangaluru / Bengaluru)</option>
                       <option>Hybrid</option>

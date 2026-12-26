@@ -9,6 +9,7 @@ import {
   Briefcase,
   CheckCircle2,
   Compass,
+  CornerUpLeft,
   Cpu,
   Flame,
   Layers,
@@ -279,9 +280,36 @@ export const MarketingSchoolPage: React.FC<MarketingSchoolPageProps> = ({
     }, 50);
   };
 
-  const handleEnquirySubmit = (e: React.FormEvent) => {
+  const handleEnquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setEnquirySubmitted(true);
+    try {
+      const response = await fetch(
+        'https://formsubmit.co/ajax/hr@e26media.com',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            School: 'E26 Marketing School',
+            'Full Name': formData.name,
+            'Phone / WhatsApp': formData.phone,
+            Email: formData.email,
+            _subject: 'New E26 Marketing School Enquiry',
+            _template: 'table',
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        return;
+      }
+
+      setEnquirySubmitted(true);
+    } catch {
+      // Keep modal open on network error
+    }
   };
 
   return (
@@ -1343,6 +1371,16 @@ export const MarketingSchoolPage: React.FC<MarketingSchoolPageProps> = ({
           </motion.div>
         )}
       </AnimatePresence>
+      {/* Floating Bottom-Right E26 Back Button */}
+      <button
+        type="button"
+        onClick={onBackToSchools}
+        title="Back to E26 Academy"
+        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full border border-black/15 bg-[#121316]/95 px-4 py-2.5 text-xs font-bold tracking-wide text-white shadow-2xl backdrop-blur-md transition hover:border-[#FF4D2D] hover:bg-[#1a1b20]"
+      >
+        <span>E26</span>
+        <CornerUpLeft className="h-3.5 w-3.5 text-[#FF4D2D]" />
+      </button>
     </div>
   );
 };

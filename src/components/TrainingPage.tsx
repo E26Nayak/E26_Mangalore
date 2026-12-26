@@ -11,6 +11,7 @@ import {
   ChevronDown,
   Clock,
   Code2,
+  CornerUpLeft,
   Cpu,
   ExternalLink,
   Globe,
@@ -431,9 +432,39 @@ export const TrainingPage: React.FC<TrainingPageProps> = ({
   const isLightNavbar =
     currentSchoolObj?.theme === 'editorial-color' || currentSchoolObj?.theme === 'crisp-growth';
 
-  const handleEnquirySubmit = (e: React.FormEvent) => {
+  const handleEnquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setEnquirySubmitted(true);
+    try {
+      const response = await fetch(
+        'https://formsubmit.co/ajax/hr@e26media.com',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            School: enquiryForm.school,
+            Course: enquiryForm.course,
+            'Full Name': enquiryForm.name,
+            Email: enquiryForm.email,
+            'Phone / WhatsApp': enquiryForm.phone,
+            Duration: enquiryForm.duration,
+            Mode: enquiryForm.mode,
+            _subject: `New E26 Academy Enquiry: ${enquiryForm.course} (${enquiryForm.school})`,
+            _template: 'table',
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        return;
+      }
+
+      setEnquirySubmitted(true);
+    } catch {
+      // Keep modal open on network error
+    }
   };
 
   const buildWhatsAppUrl = () => {
@@ -1354,7 +1385,11 @@ export const TrainingPage: React.FC<TrainingPageProps> = ({
       )}
 
       {/* Floating Bottom-Right Hiring + WhatsApp Bar (Screenshot 5 reference) */}
-      <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2.5">
+      <div
+        className={`fixed right-5 z-40 flex flex-col items-end gap-2.5 ${
+          activeSchool ? 'bottom-20' : 'bottom-5'
+        }`}
+      >
         <a
           href={`https://wa.me/${ACADEMY_REGISTRATION_INFO.phoneRaw}?text=${encodeURIComponent(
             'Hi E26 Academy, I would like details about upcoming Training + Internship cohorts.'
@@ -1367,19 +1402,21 @@ export const TrainingPage: React.FC<TrainingPageProps> = ({
           <MessageCircle className="h-5 w-5" />
         </a>
 
-        <button
-          type="button"
-          onClick={onNavigateHiring}
-          className="hidden sm:flex items-center gap-3 rounded-2xl border border-[#2B3782] bg-[#080D2B]/95 px-4 py-2.5 text-left text-xs text-white shadow-2xl backdrop-blur-md transition hover:border-[#4C75FF]"
-        >
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#1A4FFF]/25 text-[#6B8FFF]">
-            <Users className="h-4 w-4" />
-          </span>
-          <div>
-            <p className="text-[11px] text-[#A7ADBE]">Are You Hiring?</p>
-            <p className="font-semibold text-white">Hire E26 Talent →</p>
-          </div>
-        </button>
+        {activeSchool !== 'design' && (
+          <button
+            type="button"
+            onClick={onNavigateHiring}
+            className="hidden sm:flex items-center gap-3 rounded-2xl border border-[#2B3782] bg-[#080D2B]/95 px-4 py-2.5 text-left text-xs text-white shadow-2xl backdrop-blur-md transition hover:border-[#4C75FF]"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#1A4FFF]/25 text-[#6B8FFF]">
+              <Users className="h-4 w-4" />
+            </span>
+            <div>
+              <p className="text-[11px] text-[#A7ADBE]">Are You Hiring?</p>
+              <p className="font-semibold text-white">Hire E26 Talent →</p>
+            </div>
+          </button>
+        )}
       </div>
 
       {/* Blog Reader Modal */}
@@ -1542,29 +1579,9 @@ export const TrainingPage: React.FC<TrainingPageProps> = ({
                     <span>Enquiry Prepared! Our Admissions Desk Will Connect Shortly.</span>
                   </div>
                   <p className="text-xs leading-relaxed text-zinc-300">
-                    For instant syllabus confirmation, class timings &amp; payment terms in Mangalore (Shalimar Complex, Kankanady), Online, or Hybrid, message us on WhatsApp ({ACADEMY_REGISTRATION_INFO.phoneDisplay}), email{' '}
-                    <span className="font-semibold text-white">{ACADEMY_REGISTRATION_INFO.email}</span>, or complete the official Google Form.
+                    For instant syllabus confirmation, class timings &amp; payment terms in Mangalore (Shalimar Complex, Kankanady), Online, or Hybrid, message us on WhatsApp ({ACADEMY_REGISTRATION_INFO.phoneDisplay}) or email{' '}
+                    <span className="font-semibold text-white">{ACADEMY_REGISTRATION_INFO.email}</span>.
                   </p>
-                  <div className="grid gap-2.5 sm:grid-cols-2">
-                    <a
-                      href={buildWhatsAppUrl()}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] py-3 text-xs font-bold text-zinc-950 transition hover:brightness-110 sm:text-sm"
-                    >
-                      <MessageCircle className="h-4 w-4" />
-                      Send on WhatsApp
-                    </a>
-                    <a
-                      href={ACADEMY_REGISTRATION_INFO.formUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#2C3A8C] bg-[#0B123C] py-3 text-xs font-semibold text-white transition hover:border-[#4C75FF] sm:text-sm"
-                    >
-                      Official Registration Form
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                  </div>
                 </div>
               ) : (
                 <form onSubmit={handleEnquirySubmit} className="mt-5 space-y-4">
@@ -1696,6 +1713,17 @@ export const TrainingPage: React.FC<TrainingPageProps> = ({
           </motion.div>
         )}
       </AnimatePresence>
+      {activeSchool && (
+        <button
+          type="button"
+          onClick={() => handleSelectSchool(null)}
+          title="Back to E26 Academy"
+          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#12121a]/95 px-4 py-2.5 text-xs font-bold tracking-wide text-white shadow-2xl backdrop-blur-md transition hover:border-violet-400 hover:bg-[#1a1a26]"
+        >
+          <span>E26</span>
+          <CornerUpLeft className="h-3.5 w-3.5 text-violet-400" />
+        </button>
+      )}
     </div>
   );
 };

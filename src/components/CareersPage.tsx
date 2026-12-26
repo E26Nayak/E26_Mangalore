@@ -35,6 +35,7 @@ gsap.registerPlugin(ScrollTrigger);
 interface CareersPageProps {
   initialFocus?: 'internship' | 'hiring' | null;
   onOpenTraining: (school?: SchoolId | null) => void;
+  onOpenHiring?: () => void;
   onBackHome: () => void;
 }
 
@@ -50,6 +51,7 @@ const DEPARTMENTS: Array<'All' | OpenRole['department']> = [
 export const CareersPage: React.FC<CareersPageProps> = ({
   initialFocus = null,
   onOpenTraining,
+  onOpenHiring,
   onBackHome,
 }) => {
   const [selectedDept, setSelectedDept] = useState<'All' | OpenRole['department']>('All');
@@ -292,6 +294,10 @@ export const CareersPage: React.FC<CareersPageProps> = ({
     if (id === 'internship') {
       window.location.hash = '#/careers/internship';
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (id === 'hiring' && onOpenHiring) {
+      onOpenHiring();
       return;
     }
     document

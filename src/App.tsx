@@ -25,9 +25,10 @@ import { BlogsPage } from './components/BlogsPage';
 import { SuccessStoryPage } from './components/SuccessStoryPage';
 import { InternshipPage } from './components/InternshipPage';
 import { AboutPage } from './components/AboutPage';
+import { HiringPage } from './components/HiringPage';
 
 interface AppRoute {
-  view: 'home' | 'services' | 'careers' | 'training' | 'contact' | 'blogs' | 'success-story' | 'about' | 'our-work';
+  view: 'home' | 'services' | 'careers' | 'training' | 'hiring' | 'contact' | 'blogs' | 'success-story' | 'about' | 'our-work';
   slug: string | null;
   school?: SchoolId | null;
   careersFocus?: 'internship' | 'hiring' | null;
@@ -62,7 +63,7 @@ const parseHashRoute = (hash: string): AppRoute => {
     return { view: 'careers', slug: null, careersFocus: 'internship' };
   }
   if (hash === '#/careers/hiring') {
-    return { view: 'careers', slug: null, careersFocus: 'hiring' };
+    return { view: 'hiring', slug: null };
   }
   if (hash === '#/careers' || hash === '#/careers/') {
     return { view: 'careers', slug: null, careersFocus: null };
@@ -175,6 +176,17 @@ export function App() {
       window.location.hash = targetHash;
     }
     setRoute({ view: 'careers', slug: null, careersFocus: focus ?? null });
+    resetDarkFlags();
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  };
+
+  const navigateToHiring = () => {
+    const targetHash = '#/careers/hiring';
+    if (window.location.hash !== targetHash) {
+      skipHashScrollRef.current = true;
+      window.location.hash = targetHash;
+    }
+    setRoute({ view: 'hiring', slug: null });
     resetDarkFlags();
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
@@ -316,11 +328,25 @@ export function App() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
         />
+      ) : route.view === 'hiring' ? (
+        <main>
+          <HiringPage
+            onBackToCareers={() => navigateToCareers(null)}
+            onOpenTraining={() => navigateToTraining(null)}
+            onOpenContact={() => {
+              window.location.hash = '#/contact';
+              setRoute({ view: 'contact', slug: null });
+              resetDarkFlags();
+              window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+            }}
+          />
+        </main>
       ) : route.view === 'careers' ? (
         <main>
           <CareersPage
             initialFocus={route.careersFocus ?? null}
             onOpenTraining={(school) => navigateToTraining(school ?? null)}
+            onOpenHiring={navigateToHiring}
             onBackHome={() => navigateHomeAndScroll()}
           />
         </main>
@@ -354,7 +380,7 @@ export function App() {
         <main>
           <ServicesPage
             selectedSlug={route.slug}
-            onSelectService={(slug) => navigateToServices(slug)}
+            onSelectService={(slug) => navigateToServices(slug, 'top')}
             onBackHome={() => navigateHomeAndScroll()}
             onSelectCaseStudy={(study) => setSelectedStudy(study)}
             onOpenContact={(service) => {

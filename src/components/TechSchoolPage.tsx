@@ -250,14 +250,41 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
     }, 50);
   };
 
-  const handleConnectSubmit = (e: React.FormEvent) => {
+  const handleConnectSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
-      setConnectOpen(false);
-      setFormData({ name: '', email: '', phone: '', track: 'AI-Infused Full-Stack' });
-    }, 1800);
+    try {
+      const response = await fetch(
+        'https://formsubmit.co/ajax/hr@e26media.com',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            'Full Name': formData.name,
+            Email: formData.email,
+            'Phone / WhatsApp': formData.phone,
+            Track: formData.track,
+            _subject: `New E26 Tech School Callback Request: ${formData.track}`,
+            _template: 'table',
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        return;
+      }
+
+      setSubmitted(true);
+      setTimeout(() => {
+        setSubmitted(false);
+        setConnectOpen(false);
+        setFormData({ name: '', email: '', phone: '', track: 'AI-Infused Full-Stack' });
+      }, 1800);
+    } catch {
+      // Keep modal open on network error
+    }
   };
 
   const navItems: { key: TechNavKey; label: string }[] = [

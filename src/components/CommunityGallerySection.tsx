@@ -11,33 +11,33 @@ interface GalleryItem {
 const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'sprint-night',
-    image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80',
-    caption: 'Weekend Product Sprints',
+    image: '/community/community-1.jpg',
+    caption: 'Campus Outreach & Workshops',
     spanClass: 'h-56 sm:h-64',
   },
   {
     id: 'code-review',
-    image: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=900&q=80',
-    caption: 'Live Mentor Code Reviews',
+    image: '/community/community-2.jpg',
+    caption: 'AI & Automation Bootcamp',
     spanClass: 'h-56 sm:h-64',
   },
   {
     id: 'demo-day',
-    image: 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=900&q=80',
-    caption: 'Cohort Demo Day',
+    image: '/community/community-3.jpg',
+    caption: 'Live Technical Sessions',
     spanClass: 'h-56 sm:h-64',
   },
   {
     id: 'pair-programming',
-    image: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80',
-    caption: 'Pair Programming Labs',
+    image: '/community/community-4.jpg',
+    caption: 'Hands-On College Workshops',
     spanClass: 'h-56 sm:h-64',
   },
 ];
 
 const TALL_FEATURE_ITEM = {
   id: 'studio-culture',
-  image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=80',
+  image: '/community/community-studio.jpg',
   caption: 'E26 Builder Studio Culture',
 };
 

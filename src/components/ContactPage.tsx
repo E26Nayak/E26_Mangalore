@@ -27,16 +27,49 @@ export const ContactPage: React.FC<ContactPageProps> = ({
   const [service, setService] = useState(initialService);
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const text = `Hi E26!%0AName: ${encodeURIComponent(name)}%0AEmail: ${encodeURIComponent(
-      email
-    )}%0APhone: ${encodeURIComponent(phone)}%0AService: ${encodeURIComponent(
-      service || 'General Inquiry'
-    )}%0AMessage: ${encodeURIComponent(message)}`;
-    window.open(`https://wa.me/918495901407?text=${text}`, '_blank', 'noopener,noreferrer');
-    setSubmitted(true);
+    setIsSubmitting(true);
+    setError(null);
+
+    try {
+      const response = await fetch(
+        'https://formsubmit.co/ajax/hr@e26media.com',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            Name: name,
+            Email: email,
+            Phone: phone,
+            Service: service || 'General Inquiry',
+            Message: message,
+            _subject: `New E26 Inquiry: ${service || 'General Inquiry'}`,
+            _template: 'table',
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error('Failed to send message. Please try again.');
+      }
+
+      setSubmitted(true);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Something went wrong. Please try again.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -119,27 +152,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({
             transition={{ duration: 0.45, delay: 0.1 }}
             className="lg:col-span-7"
           >
-            {submitted ? (
-              <div className="flex h-full flex-col items-start justify-center rounded-3xl border border-zinc-800 bg-zinc-900/50 p-10">
-                <CheckCircle2 className="h-10 w-10 text-emerald-400" />
-                <h2 className="mt-4 font-heading text-2xl font-bold text-white">
-                  Inquiry Ready
-                </h2>
-                <p className="mt-2 text-sm text-zinc-400">
-                  Your message has been prepared for our team. You can also reach us directly at hr@e26media.com.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setSubmitted(false)}
-                  className="mt-6 rounded-xl border border-zinc-700 px-5 py-2.5 text-xs font-semibold text-white transition hover:border-emerald-500 hover:text-emerald-400"
-                >
-                  Send Another Message
-                </button>
-              </div>
-            ) : (
-              <form
-                onSubmit={handleSubmit}
-                className="space-y-6 rounded-3xl border border-zinc-800/90 bg-zinc-900/40 p-7 sm:p-10"
+            <form
+              onSubmit={handleSubmit}
+              className="space-y-6 rounded-3xl border border-zinc-800/90 bg-zinc-900/40 p-7 sm:p-10"
               >
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400">
@@ -213,18 +228,61 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                   />
                 </div>
 
+                {error && (
+                  <p className="text-sm font-medium text-red-400">{error}</p>
+                )}
+
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-white px-7 py-3.5 text-sm font-semibold text-zinc-950 transition hover:border-emerald-400 hover:bg-emerald-400"
+                  disabled={isSubmitting}
+                  className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-white px-7 py-3.5 text-sm font-semibold text-zinc-950 transition hover:border-emerald-400 hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  <span>Contact Us</span>
+                  <span>{isSubmitting ? 'Sending...' : 'Contact Us'}</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </form>
-            )}
           </motion.div>
         </div>
       </div>
+
+      {submitted && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          onClick={() => setSubmitted(false)}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.25 }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-3xl border border-zinc-800 bg-zinc-900 p-8 text-center shadow-2xl"
+          >
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">
+              <CheckCircle2 className="h-8 w-8" />
+            </div>
+            <h2 className="mt-5 font-heading text-2xl font-bold text-white">
+              Thank You for Reaching Out
+            </h2>
+            <p className="mt-2.5 text-sm leading-relaxed text-zinc-400">
+              We&apos;ve received your inquiry and our team will review your
+              requirements and get back to you within 24 hours.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSubmitted(false);
+                setName('');
+                setEmail('');
+                setPhone('');
+                setMessage('');
+              }}
+              className="mt-7 w-full rounded-xl bg-emerald-500 px-6 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400"
+            >
+              Done
+            </button>
+          </motion.div>
+        </div>
+      )}
     </div>
   );
 };

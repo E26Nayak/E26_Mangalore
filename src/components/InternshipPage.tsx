@@ -121,6 +121,8 @@ interface InternshipPageProps {
 export const InternshipPage: React.FC<InternshipPageProps> = ({ onBackToCareers }) => {
   const [selectedTrack, setSelectedTrack] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   return (
     <div className="min-h-screen bg-[#071510] pb-24 pt-28 text-white">
@@ -313,9 +315,47 @@ export const InternshipPage: React.FC<InternshipPageProps> = ({ onBackToCareers 
                 </div>
               ) : (
                 <form
-                  onSubmit={(e) => {
+                  onSubmit={async (e) => {
                     e.preventDefault();
-                    setSubmitted(true);
+                    setIsSubmitting(true);
+                    setSubmitError(null);
+                    const formData = new FormData(e.currentTarget);
+
+                    try {
+                      const response = await fetch(
+                        'https://formsubmit.co/ajax/hr@e26media.com',
+                        {
+                          method: 'POST',
+                          headers: {
+                            'Content-Type': 'application/json',
+                            Accept: 'application/json',
+                          },
+                          body: JSON.stringify({
+                            Track: selectedTrack,
+                            'Full Name': formData.get('name'),
+                            Email: formData.get('email'),
+                            'Phone / WhatsApp': formData.get('phone'),
+                            'Preferred Duration': formData.get('duration'),
+                            _subject: `New E26 Internship Application: ${selectedTrack}`,
+                            _template: 'table',
+                          }),
+                        }
+                      );
+
+                      if (!response.ok) {
+                        throw new Error('Failed to submit application. Please try again.');
+                      }
+
+                      setSubmitted(true);
+                    } catch (err) {
+                      setSubmitError(
+                        err instanceof Error
+                          ? err.message
+                          : 'Something went wrong. Please try again.'
+                      );
+                    } finally {
+                      setIsSubmitting(false);
+                    }
                   }}
                   className="space-y-4"
                 >
@@ -325,6 +365,7 @@ export const InternshipPage: React.FC<InternshipPageProps> = ({ onBackToCareers 
                     </label>
                     <input
                       type="text"
+                      name="name"
                       required
                       placeholder="Enter your name"
                       className="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-emerald-500"
@@ -337,6 +378,7 @@ export const InternshipPage: React.FC<InternshipPageProps> = ({ onBackToCareers 
                       </label>
                       <input
                         type="email"
+                        name="email"
                         required
                         placeholder="you@example.com"
                         className="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-emerald-500"
@@ -348,6 +390,7 @@ export const InternshipPage: React.FC<InternshipPageProps> = ({ onBackToCareers 
                       </label>
                       <input
                         type="tel"
+                        name="phone"
                         required
                         placeholder="+91 98765 43210"
                         className="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-emerald-500"
@@ -358,17 +401,24 @@ export const InternshipPage: React.FC<InternshipPageProps> = ({ onBackToCareers 
                     <label className="mb-1 block text-xs font-medium text-zinc-300">
                       Preferred Duration
                     </label>
-                    <select className="w-full rounded-xl border border-white/15 bg-[#071510] px-4 py-2.5 text-sm text-white outline-none focus:border-emerald-500">
+                    <select
+                      name="duration"
+                      className="w-full rounded-xl border border-white/15 bg-[#071510] px-4 py-2.5 text-sm text-white outline-none focus:border-emerald-500"
+                    >
                       <option>3 Months (2M Training + 1M Internship)</option>
                       <option>6 Months (4M Training + 2M Internship)</option>
                       <option>6 Months Cybersecurity (3M Training + 3M Internship)</option>
                     </select>
                   </div>
+                  {submitError && (
+                    <p className="text-xs font-medium text-red-400">{submitError}</p>
+                  )}
                   <button
                     type="submit"
-                    className="w-full rounded-full bg-emerald-500 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400"
+                    disabled={isSubmitting}
+                    className="w-full rounded-full bg-emerald-500 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    Submit Internship Application
+                    {isSubmitting ? 'Submitting...' : 'Submit Internship Application'}
                   </button>
                 </form>
               )}
