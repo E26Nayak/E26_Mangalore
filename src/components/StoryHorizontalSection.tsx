@@ -149,10 +149,10 @@ export const StoryHorizontalSection: React.FC = () => {
           <div className="e26-page-content mx-auto flex h-full w-full max-w-7xl flex-col justify-between">
             <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
               <div className="md:col-span-5">
-                <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-600">
+                <p className="mb-2 font-mono text-sm font-semibold uppercase tracking-widest text-emerald-600">
                   01 · The Beginning
                 </p>
-                <h2 className="font-heading text-2xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-3xl lg:text-[2.35rem]">
+                <h2 className="font-heading text-3xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-4xl lg:text-[2.75rem]">
                   14 AUGUST 2024 — WHERE IT ALL STARTED.
                 </h2>
               </div>
@@ -164,7 +164,7 @@ export const StoryHorizontalSection: React.FC = () => {
                 </div>
               </div>
               <div className="md:col-span-3 md:pl-4">
-                <p className="text-sm leading-relaxed text-zinc-600 sm:text-[15px]">
+                <p className="text-base leading-relaxed text-zinc-600 sm:text-lg">
                   Built in Mangaluru, Karnataka. Fixed quotes, reliable code, and systems engineered to scale from day one.
                 </p>
               </div>
@@ -192,22 +192,22 @@ export const StoryHorizontalSection: React.FC = () => {
           <div className="e26-page-content mx-auto flex h-full w-full max-w-7xl flex-col justify-between">
             <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
               <div className="md:col-span-5">
-                <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-600">
+                <p className="mb-2 font-mono text-sm font-semibold uppercase tracking-widest text-emerald-600">
                   02 · The Founders
                 </p>
-                <h2 className="font-heading text-2xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-3xl lg:text-[2.35rem]">
+                <h2 className="font-heading text-3xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-4xl lg:text-[2.75rem]">
                   TWO FOUNDERS. ONE SHARED VISION.
                 </h2>
               </div>
               <div className="md:col-span-4 md:pl-4">
-                <div className="font-heading text-xl font-normal uppercase leading-snug tracking-tight text-zinc-950 sm:text-2xl lg:text-[1.75rem]">
+                <div className="font-heading text-2xl font-normal uppercase leading-snug tracking-tight text-zinc-950 sm:text-3xl lg:text-[2rem]">
                   <p>ENGINEERING.</p>
                   <p>DESIGN.</p>
                   <p>EXECUTION.</p>
                 </div>
               </div>
               <div className="md:col-span-3 md:pl-4">
-                <p className="text-sm leading-relaxed text-zinc-600 sm:text-[15px]">
+                <p className="text-base leading-relaxed text-zinc-600 sm:text-lg">
                   Two builders united by a single goal: crafting software and digital platforms that deliver real business ROI.
                 </p>
               </div>
@@ -235,10 +235,10 @@ export const StoryHorizontalSection: React.FC = () => {
           <div className="e26-page-content mx-auto flex h-full w-full max-w-7xl flex-col justify-between">
             <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
               <div className="md:col-span-5">
-                <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-600">
+                <p className="mb-2 font-mono text-sm font-semibold uppercase tracking-widest text-emerald-600">
                   03 · The Growth (2024–2026)
                 </p>
-                <h2 className="font-heading text-2xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-3xl lg:text-[2.35rem]">
+                <h2 className="font-heading text-3xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-4xl lg:text-[2.75rem]">
                   250 SQ. FT. → 2,000 SQ. FT. A JOURNEY OF GROWTH.
                 </h2>
               </div>
@@ -250,7 +250,7 @@ export const StoryHorizontalSection: React.FC = () => {
                 </div>
               </div>
               <div className="md:col-span-3 md:pl-4">
-                <p className="text-sm leading-relaxed text-zinc-600 sm:text-[15px]">
+                <p className="text-base leading-relaxed text-zinc-600 sm:text-lg">
                   What started in a small workspace in Mangaluru has grown into a technology company bringing engineering, creativity, and security under one roof.
                 </p>
               </div>
@@ -278,10 +278,10 @@ export const StoryHorizontalSection: React.FC = () => {
           <div className="e26-page-content mx-auto flex h-full w-full max-w-7xl flex-col justify-between">
             <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
               <div className="md:col-span-5">
-                <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-600">
+                <p className="mb-2 font-mono text-sm font-semibold uppercase tracking-widest text-emerald-600">
                   04 · Global Presence
                 </p>
-                <h2 className="font-heading text-2xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-3xl lg:text-[2.35rem]">
+                <h2 className="font-heading text-3xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-4xl lg:text-[2.75rem]">
                   6+ COUNTRIES REACHED FROM MANGALURU.
                 </h2>
               </div>
@@ -292,7 +292,7 @@ export const StoryHorizontalSection: React.FC = () => {
                 </div>
               </div>
               <div className="md:col-span-3 md:pl-4">
-                <p className="text-sm leading-relaxed text-zinc-600 sm:text-[15px]">
+                <p className="text-base leading-relaxed text-zinc-600 sm:text-lg">
                   Rooted in Mangaluru, Karnataka. Building technology and lasting business relationships across international markets.
                 </p>
               </div>
@@ -320,10 +320,10 @@ export const StoryHorizontalSection: React.FC = () => {
           <div className="e26-page-content mx-auto flex h-full w-full max-w-7xl flex-col justify-between">
             <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
               <div className="md:col-span-5">
-                <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-600">
+                <p className="mb-2 font-mono text-sm font-semibold uppercase tracking-widest text-emerald-600">
                   05 · Why E26?
                 </p>
-                <h2 className="font-heading text-2xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-3xl lg:text-[2.35rem]">
+                <h2 className="font-heading text-3xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-4xl lg:text-[2.75rem]">
                   WE DIDN&apos;T START BIG. WE STARTED WITH A VISION.
                 </h2>
               </div>
@@ -334,7 +334,7 @@ export const StoryHorizontalSection: React.FC = () => {
                 </div>
               </div>
               <div className="md:col-span-3 md:pl-4">
-                <p className="text-sm leading-relaxed text-zinc-600 sm:text-[15px]">
+                <p className="text-base leading-relaxed text-zinc-600 sm:text-lg">
                   From software development and cybersecurity to artificial intelligence, automation, and digital transformation.
                 </p>
               </div>
@@ -362,10 +362,10 @@ export const StoryHorizontalSection: React.FC = () => {
           <div className="e26-page-content mx-auto flex h-full w-full max-w-7xl flex-col justify-between">
             <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
               <div className="md:col-span-5">
-                <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-600">
+                <p className="mb-2 font-mono text-sm font-semibold uppercase tracking-widest text-emerald-600">
                   06 · Our Impact
                 </p>
-                <h2 className="font-heading text-2xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-3xl lg:text-[2.35rem]">
+                <h2 className="font-heading text-3xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-4xl lg:text-[2.75rem]">
                   250+ PROJECTS DELIVERED.
                 </h2>
               </div>
@@ -376,7 +376,7 @@ export const StoryHorizontalSection: React.FC = () => {
                 </div>
               </div>
               <div className="md:col-span-3 md:pl-4">
-                <p className="text-sm leading-relaxed text-zinc-600 sm:text-[15px]">
+                <p className="text-base leading-relaxed text-zinc-600 sm:text-lg">
                   Turning business challenges into practical technology solutions, digital products, and platforms that help businesses grow.
                 </p>
               </div>
@@ -421,10 +421,10 @@ export const StoryHorizontalSection: React.FC = () => {
           <div className="e26-page-content mx-auto flex h-full w-full max-w-7xl flex-col justify-between">
             <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
               <div className="md:col-span-5">
-                <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-600">
+                <p className="mb-2 font-mono text-sm font-semibold uppercase tracking-widest text-emerald-600">
                   07 · Our Clients
                 </p>
-                <h2 className="font-heading text-2xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-3xl lg:text-[2.35rem]">
+                <h2 className="font-heading text-3xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-4xl lg:text-[2.75rem]">
                   120+ CLIENTS SERVED.
                 </h2>
               </div>
@@ -436,7 +436,7 @@ export const StoryHorizontalSection: React.FC = () => {
                 </div>
               </div>
               <div className="md:col-span-3 md:pl-4">
-                <p className="text-sm leading-relaxed text-zinc-600 sm:text-[15px]">
+                <p className="text-base leading-relaxed text-zinc-600 sm:text-lg">
                   Building relationships through trust, collaboration, and a commitment to delivering value.
                 </p>
               </div>
@@ -485,10 +485,10 @@ export const StoryHorizontalSection: React.FC = () => {
           <div className="e26-page-content mx-auto flex h-full w-full max-w-7xl flex-col justify-between">
             <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
               <div className="md:col-span-5">
-                <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-600">
+                <p className="mb-2 font-mono text-sm font-semibold uppercase tracking-widest text-emerald-600">
                   08 · Our People
                 </p>
-                <h2 className="font-heading text-2xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-3xl lg:text-[2.35rem]">
+                <h2 className="font-heading text-3xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-4xl lg:text-[2.75rem]">
                   DIFFERENT MINDS. ONE PURPOSE.
                 </h2>
               </div>
@@ -499,7 +499,7 @@ export const StoryHorizontalSection: React.FC = () => {
                 </div>
               </div>
               <div className="md:col-span-3 md:pl-4">
-                <p className="text-sm leading-relaxed text-zinc-600 sm:text-[15px]">
+                <p className="text-base leading-relaxed text-zinc-600 sm:text-lg">
                   A collective of engineers, designers, cybersecurity professionals, marketers, and innovators working together.
                 </p>
               </div>
@@ -527,10 +527,10 @@ export const StoryHorizontalSection: React.FC = () => {
           <div className="e26-page-content mx-auto flex h-full w-full max-w-7xl flex-col justify-between">
             <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
               <div className="md:col-span-5">
-                <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-600">
+                <p className="mb-2 font-mono text-sm font-semibold uppercase tracking-widest text-emerald-600">
                   09 · The Future
                 </p>
-                <h2 className="font-heading text-2xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-3xl lg:text-[2.35rem]">
+                <h2 className="font-heading text-3xl font-normal uppercase leading-[1.12] tracking-tight text-zinc-950 sm:text-4xl lg:text-[2.75rem]">
                   BUILT IN MANGALURU. THINKING BEYOND BOUNDARIES.
                 </h2>
               </div>
@@ -541,7 +541,7 @@ export const StoryHorizontalSection: React.FC = () => {
                 </div>
               </div>
               <div className="md:col-span-3 md:pl-4">
-                <p className="text-sm leading-relaxed text-zinc-600 sm:text-[15px]">
+                <p className="text-base leading-relaxed text-zinc-600 sm:text-lg">
                   We started here. We&apos;re building the future from here — contributing to Mangaluru&apos;s evolution as a recognised technology hub.
                 </p>
               </div>

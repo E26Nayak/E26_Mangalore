@@ -352,16 +352,16 @@ export const WhatWeDeliverSection: React.FC<WhatWeDeliverSectionProps> = ({
                 <GeometricGlyph glyph={card.glyph} color={card.color} />
               </motion.div>
 
-              <h3 className="font-heading text-2xl font-semibold leading-snug tracking-tight text-white sm:text-[1.7rem]">
+              <h3 className="font-heading text-3xl font-semibold leading-snug tracking-tight text-white sm:text-[2rem]">
                 {card.title}
               </h3>
 
-              <p className="mt-4 text-sm leading-relaxed text-zinc-400 sm:text-base lg:text-[1.05rem]">
+              <p className="mt-4 text-base leading-relaxed text-zinc-400 sm:text-lg lg:text-[1.15rem]">
                 {card.description}
               </p>
             </div>
 
-            <div className="relative z-10 mt-8 inline-flex items-center gap-2 text-sm font-semibold text-zinc-200 transition-colors group-hover:text-green-400 sm:text-base">
+            <div className="relative z-10 mt-8 inline-flex items-center gap-2 text-base font-semibold text-zinc-200 transition-colors group-hover:text-green-400 sm:text-lg">
               <span>View Project</span>
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
             </div>

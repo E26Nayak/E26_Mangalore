@@ -107,7 +107,7 @@ export const ReadyToScaleSection: React.FC<ReadyToScaleSectionProps> = ({
         </h2>
 
         <p
-          className={`mt-5 max-w-2xl text-sm leading-relaxed transition-colors duration-300 sm:text-base lg:text-lg ${
+          className={`mt-5 max-w-2xl text-base leading-relaxed transition-colors duration-300 sm:text-lg lg:text-xl ${
             isLight ? 'text-zinc-600' : 'text-zinc-400'
           }`}
         >
@@ -116,7 +116,7 @@ export const ReadyToScaleSection: React.FC<ReadyToScaleSectionProps> = ({
 
         {/* Pipe-separated E26 Media Capabilities */}
         <div
-          className={`mt-10 space-y-3 font-sans text-xs tracking-wide transition-colors duration-300 sm:text-sm lg:text-base ${
+          className={`mt-10 space-y-3 font-sans text-sm tracking-wide transition-colors duration-300 sm:text-base lg:text-lg ${
             isLight ? 'text-zinc-700' : 'text-zinc-200'
           }`}
         >
@@ -155,7 +155,7 @@ export const ReadyToScaleSection: React.FC<ReadyToScaleSectionProps> = ({
         <div className="mt-11">
           <a
             href="#featured-work"
-            className={`group inline-flex items-center gap-3 border bg-transparent px-7 py-3.5 text-sm font-medium tracking-wide transition-all duration-300 ${
+            className={`group inline-flex items-center gap-3 border bg-transparent px-7 py-3.5 text-base font-medium tracking-wide transition-all duration-300 ${
               isLight
                 ? 'border-zinc-900/60 text-zinc-950 hover:border-green-600 hover:bg-green-600 hover:text-white'
                 : 'border-white/60 text-white hover:border-green-400 hover:bg-green-500 hover:text-zinc-950'

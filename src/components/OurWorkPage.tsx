@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, Sparkles, Layers, Globe, Zap, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import { PROJECTS } from './FeaturedWorkStackSection';
 
@@ -52,23 +52,43 @@ export const OurWorkPage: React.FC<OurWorkPageProps> = ({ onBackHome }) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
 
+  const totalProjects = PROJECTS.length + 11;
+
+  const scrollToProject = (index: number) => {
+    const clamped = Math.max(0, Math.min(totalProjects - 1, index));
+    setSelectedIndex(clamped);
+    const section = sectionRef.current;
+    if (!section) return;
+    const sectionTop = window.scrollY + section.getBoundingClientRect().top;
+    const maxScroll = Math.max(1, section.offsetHeight - window.innerHeight);
+    const targetY = Math.max(0, sectionTop + (clamped / (totalProjects - 1)) * maxScroll - 80);
+    window.scrollTo({ top: targetY, behavior: 'smooth' });
+  };
+
   useEffect(() => {
-    const handleScroll = () => {
+    let rafId = 0;
+    const updateOnScroll = () => {
+      rafId = 0;
       const section = sectionRef.current;
       if (!section) return;
       const rect = section.getBoundingClientRect();
-      const scrolled = Math.max(0, -rect.top + 96);
-      const step = 160;
-      const idx = Math.floor(scrolled / step);
-      setSelectedIndex((prev) => {
-        const clamped = Math.max(0, Math.min(19, idx));
-        return prev === clamped ? prev : clamped;
-      });
+      const maxScroll = Math.max(1, section.offsetHeight - window.innerHeight);
+      const progress = Math.max(0, Math.min(1, (-rect.top + 96) / maxScroll));
+      const idx = Math.min(totalProjects - 1, Math.floor(progress * totalProjects));
+      setSelectedIndex((prev) => (prev === idx ? prev : idx));
+    };
+
+    const handleScroll = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(updateOnScroll);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [totalProjects]);
 
   return (
     <div className="min-h-screen bg-white text-zinc-950">
@@ -268,6 +288,32 @@ export const OurWorkPage: React.FC<OurWorkPageProps> = ({ onBackHome }) => {
             fallbackImage: '/images/work_repeat.png',
             liveUrl: '#',
           },
+          {
+            id: 'adv-thajuddin',
+            brand: 'Adv. Thajuddin',
+            brandTag: 'Personal Portfolio · Legal',
+            topHook: 'Bespoke Legal Portfolio Crafted for Authority, Trust & Client Consultation.',
+            headlineBefore: 'Designing a Distinguished',
+            highlightText: 'Legal Presence',
+            highlightColor: 'bg-zinc-200 text-zinc-950',
+            headlineAfter: 'Built on Justice, Integrity & Commitment.',
+            image: '/images/work_thajuddin.jpg',
+            fallbackImage: '/images/work_thajuddin.jpg',
+            liveUrl: '#',
+          },
+          {
+            id: 'floriva-gifts',
+            brand: 'Floriva Gifts',
+            brandTag: 'Ecommerce · AI',
+            topHook: 'One Australia Storefront. One WhatsApp AI Concierge. Zero Missed Orders.',
+            headlineBefore: 'How Floriva Automated',
+            highlightText: '24/7 AI Sales',
+            highlightColor: 'bg-rose-600 text-white',
+            headlineAfter: 'Across Australia & WhatsApp.',
+            image: '/images/work_floriva.jpg',
+            fallbackImage: '/images/work_floriva.jpg',
+            liveUrl: '#',
+          },
         ];
 
         const allProjects = [...extraProjects, ...PROJECTS];
@@ -276,10 +322,10 @@ export const OurWorkPage: React.FC<OurWorkPageProps> = ({ onBackHome }) => {
         return (
           <section
             ref={sectionRef}
-            style={{ minHeight: `${allProjects.length * 160 + 520}px` }}
+            style={{ minHeight: `calc(${allProjects.length * 420}px + 100vh)` }}
             className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-10 lg:py-16"
           >
-            <div className="lg:sticky lg:top-20">
+            <div className="sticky top-16 lg:top-20">
               <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <h2 className="font-heading text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl">
@@ -302,7 +348,7 @@ export const OurWorkPage: React.FC<OurWorkPageProps> = ({ onBackHome }) => {
                     <button
                       key={project.id}
                       type="button"
-                      onClick={() => setSelectedIndex(idx)}
+                      onClick={() => scrollToProject(idx)}
                       className={`shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition ${
                         isActive
                           ? 'border-zinc-950 bg-zinc-950 text-white'
@@ -442,7 +488,7 @@ export const OurWorkPage: React.FC<OurWorkPageProps> = ({ onBackHome }) => {
               <div className="lg:sticky lg:top-24">
                 <div className="overflow-hidden rounded-3xl border border-zinc-200 bg-zinc-950 text-white shadow-lg">
                   {/* Top Info Bar */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 bg-zinc-950 px-5 py-4 sm:px-7">
+                  <div className="flex h-[100px] flex-wrap items-center justify-between gap-3 border-b border-zinc-800 bg-zinc-950 px-5 py-3 sm:px-7 lg:h-auto lg:py-4">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2.5">
                         <h3 className="font-heading text-lg font-bold text-white sm:text-xl">
@@ -461,7 +507,7 @@ export const OurWorkPage: React.FC<OurWorkPageProps> = ({ onBackHome }) => {
                       <button
                         type="button"
                         onClick={() =>
-                          setSelectedIndex((prev) => (prev - 1 + allProjects.length) % allProjects.length)
+                          scrollToProject((selectedIndex - 1 + allProjects.length) % allProjects.length)
                         }
                         aria-label="Previous project"
                         className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900 text-zinc-200 transition hover:bg-white hover:text-zinc-950"
@@ -470,7 +516,7 @@ export const OurWorkPage: React.FC<OurWorkPageProps> = ({ onBackHome }) => {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setSelectedIndex((prev) => (prev + 1) % allProjects.length)}
+                        onClick={() => scrollToProject((selectedIndex + 1) % allProjects.length)}
                         aria-label="Next project"
                         className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900 text-zinc-200 transition hover:bg-white hover:text-zinc-950"
                       >
@@ -490,19 +536,25 @@ export const OurWorkPage: React.FC<OurWorkPageProps> = ({ onBackHome }) => {
                   </div>
 
                   {/* Uniform-Size Preview Container */}
-                  <div className="h-[58vh] min-h-[380px] max-h-[540px] w-full bg-zinc-900">
-                    <img
-                      key={activeProject.id}
-                      src={activeProject.image}
-                      alt={`${activeProject.brand} preview`}
-                      onError={(e) => {
-                        const target = e.currentTarget;
-                        if (target.src !== window.location.origin + activeProject.fallbackImage) {
-                          target.src = activeProject.fallbackImage;
-                        }
-                      }}
-                      className="block h-full w-full object-fill"
-                    />
+                  <div className="aspect-[16/10] w-full overflow-hidden bg-zinc-900 lg:aspect-auto lg:h-[58vh] lg:min-h-[380px] lg:max-h-[540px]">
+                    <AnimatePresence initial={false}>
+                      <motion.img
+                        key={activeProject.id}
+                        src={activeProject.image}
+                        alt={`${activeProject.brand} preview`}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.18, ease: 'easeOut' }}
+                        onError={(e) => {
+                          const target = e.currentTarget;
+                          if (target.src !== window.location.origin + activeProject.fallbackImage) {
+                            target.src = activeProject.fallbackImage;
+                          }
+                        }}
+                        className="block h-full w-full object-fill"
+                      />
+                    </AnimatePresence>
                   </div>
                 </div>
               </div>

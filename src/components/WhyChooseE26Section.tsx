@@ -214,7 +214,7 @@ export const WhyChooseE26Section: React.FC = () => {
           <h2 className="font-heading text-3xl font-semibold tracking-tight text-white sm:text-5xl">
             Why Choose E26 Media?
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
             E26 Media is a full-stack software, web, and AI engineering partner built to help
             ambitious businesses launch faster, rank higher, and scale with confidence.
           </p>
@@ -236,10 +236,10 @@ export const WhyChooseE26Section: React.FC = () => {
                     <Icon className="h-5 w-5" />
                   </div>
 
-                  <h3 className="font-heading text-xl font-semibold text-white">
+                  <h3 className="font-heading text-2xl font-semibold text-white">
                     {card.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+                  <p className="mt-3 text-base leading-relaxed text-zinc-400">
                     {card.description}
                   </p>
                 </motion.div>

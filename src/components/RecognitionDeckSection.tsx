@@ -241,10 +241,10 @@ export const RecognitionDeckSection: React.FC<RecognitionDeckSectionProps> = ({
               }`}
             >
               <div>
-                <h3 className="font-heading text-2xl font-bold leading-tight tracking-tight xl:text-3xl">
+                <h3 className="font-heading text-3xl font-bold leading-tight tracking-tight xl:text-4xl">
                   {card.title}
                 </h3>
-                <p className={`mt-4 text-sm leading-relaxed xl:text-base ${card.mutedClass}`}>
+                <p className={`mt-4 text-base leading-relaxed xl:text-lg ${card.mutedClass}`}>
                   {card.description}
                 </p>
               </div>
@@ -253,7 +253,7 @@ export const RecognitionDeckSection: React.FC<RecognitionDeckSectionProps> = ({
                 <SculpturalBadge type={card.trophyType} darkInk={isGold} />
                 <div className="text-right">
                   <span
-                    className={`inline-block rounded-full border px-3.5 py-1 font-mono text-[11px] font-bold tracking-wider ${
+                    className={`inline-block rounded-full border px-3.5 py-1 font-mono text-xs font-bold tracking-wider ${
                       isGold
                         ? 'border-zinc-900/30 bg-zinc-950/10 text-zinc-950'
                         : 'border-white/30 bg-black/20 text-white'

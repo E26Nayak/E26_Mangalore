@@ -459,7 +459,7 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
           </div>
 
           {/* Left Column: Headline & CTA */}
-          <div className="lg:col-span-6 xl:pl-6">
+          <div className="text-center lg:col-span-6 lg:text-left xl:pl-6">
             <motion.p
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -483,7 +483,7 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.16 }}
-              className="mt-7 flex flex-wrap items-center gap-4"
+              className="mt-7 flex flex-wrap items-center justify-center gap-4 lg:justify-start"
             >
               <button
                 type="button"
@@ -496,7 +496,7 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
             </motion.div>
 
             {/* Angled Tech Callout Lines (matching reference style) */}
-            <div className="mt-14 hidden sm:flex flex-col gap-6 max-w-xs ml-auto lg:mr-4">
+            <div className="mt-14 hidden lg:flex flex-col gap-6 max-w-xs ml-auto lg:mr-4">
               <button
                 type="button"
                 onClick={() => scrollToSection('courses')}
@@ -560,8 +560,40 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
           </div>
 
           {/* Right Column: Custom Futuristic Neural Core & Orbital Circuit Diagram (Unique, not same VR diagram) */}
-          <div className="relative flex items-center justify-center lg:col-span-6">
-            <div className="relative flex h-[380px] w-[380px] items-center justify-center sm:h-[480px] sm:w-[480px]">
+          <div className="relative flex items-center justify-between gap-2 lg:col-span-6 lg:justify-center">
+            <div className="flex w-[42%] shrink-0 flex-col gap-5 lg:hidden">
+              <button
+                type="button"
+                onClick={() => scrollToSection('courses')}
+                className="group text-left"
+              >
+                <div className="flex items-center justify-between text-[11px] font-medium text-white/85 group-hover:text-white">
+                  <span>
+                    Production-Grade <br /> Engineering
+                  </span>
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-white/70" />
+                </div>
+                <svg viewBox="0 0 220 24" className="mt-1.5 h-5 w-full overflow-visible" fill="none">
+                  <path d="M0 22 H130 L152 4 H220" stroke="#8B5CF6" strokeWidth="1.25" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('projects')}
+                className="group text-left"
+              >
+                <div className="flex items-center justify-between text-[11px] font-medium text-white/85 group-hover:text-white">
+                  <span>
+                    Live Mentor-Led <br /> Sprints
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-white/70" />
+                </div>
+                <svg viewBox="0 0 220 24" className="mt-1.5 h-5 w-full overflow-visible" fill="none">
+                  <path d="M0 22 H130 L152 4 H220" stroke="#8B5CF6" strokeWidth="1.25" />
+                </svg>
+              </button>
+            </div>
+            <div className="relative -ml-4 flex h-[240px] flex-1 items-center justify-center sm:ml-0 sm:h-[480px] sm:w-[480px] sm:flex-none">
               {/* Pulsing Ambient Glow */}
               <motion.div
                 aria-hidden="true"
