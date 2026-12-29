@@ -229,11 +229,11 @@ export const SuccessStoryPage: React.FC = () => {
           </h2>
         </motion.div>
 
-        <div className="columns-1 gap-5 space-y-5 sm:columns-2 lg:columns-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {[
             { src: '/images/academy/ai-lab.jpg', label: 'Workshop & Cohort Group' },
-            { src: '/images/academy/mock-interview.jpg', label: 'Team Outing' },
-            { src: '/images/academy/mobile-build.jpg', label: 'Student Awards & Certificates' },
+            { src: '/images/academy/mock-interview.jpg', label: 'Team Outing', pos: 'object-bottom' },
+            { src: '/images/academy/mobile-build.jpg', label: 'Student Awards & Certificates', pos: 'object-bottom' },
             { src: '/images/academy/design-critique.jpg', label: 'Studio Team' },
             { src: '/images/academy/gallery-7.jpg', label: 'Keynote & Launch Event' },
             { src: '/images/academy/gallery-8.jpg', label: 'Office Celebration' },
@@ -241,23 +241,23 @@ export const SuccessStoryPage: React.FC = () => {
             { src: '/images/academy/campus-demo.jpg', label: 'Company Profile Presentation' },
             { src: '/images/academy/gallery-9.jpg', label: 'Hands-On Seminar' },
             { src: '/images/academy/gallery-10.jpg', label: 'School Outreach Program' },
-            { src: '/images/academy/gallery-11.jpg', label: 'E26 Media Creative Studio' },
+            { src: '/images/academy/gallery-11.jpg', label: 'E26 Media Creative Studio', pos: 'object-bottom' },
             { src: '/images/academy/gallery-12.jpg', label: 'Team Celebration' },
-            { src: '/images/academy/gallery-13.jpg', label: 'Leadership & Strategy Meeting' },
+            { src: '/images/academy/gallery-13.jpg', label: 'Leadership & Strategy Meeting', pos: 'object-bottom' },
             { src: '/images/academy/gallery-14.jpg', label: 'Workshop Award & Kit' },
             { src: '/images/academy/gallery-15.jpg', label: 'E26 Media Workshop 2026' },
             { src: '/images/academy/gallery-16.jpg', label: 'AJIET AI & Prompt Workshop' },
-            { src: '/images/academy/gallery-17.jpg', label: 'Certificate of Excellence' },
-            { src: '/images/academy/gallery-18.jpg', label: 'E26 Media Team' },
+            { src: '/images/academy/gallery-17.jpg', label: 'Certificate of Excellence', pos: 'object-center' },
+            { src: '/images/academy/gallery-18.jpg', label: 'E26 Media Team', pos: 'object-bottom' },
             { src: '/images/academy/gallery-19.jpg', label: 'Placement Drive' },
             { src: '/images/academy/gallery-20.jpg', label: 'Hands-On Lab Mentoring' },
             { src: '/images/academy/gallery-21.jpg', label: 'Workshop Recognition' },
             { src: '/images/academy/gallery-22.jpg', label: 'AI & Prompt Engineering Panel' },
-            { src: '/images/academy/gallery-23.jpg', label: 'AJIET Workshop Felicitation' },
-            { src: '/images/academy/gallery-24.jpg', label: 'AJIET Workshop Cohort' },
+            { src: '/images/academy/gallery-23.jpg', label: 'AJIET Workshop Felicitation', pos: 'object-bottom' },
+            { src: '/images/academy/gallery-24.jpg', label: 'AJIET Workshop Cohort', pos: 'object-bottom' },
             { src: '/images/academy/gallery-25.jpg', label: 'Campus Workshop & Certificates' },
             { src: '/images/academy/gallery-26.jpg', label: 'Bearys Institute Workshop Cohort' },
-            { src: '/images/academy/gallery-27.jpg', label: 'E26 Academy Expo Booth' },
+            { src: '/images/academy/gallery-27.jpg', label: 'E26 Academy Expo Booth', pos: 'object-bottom' },
           ].map((item, idx) => (
             <motion.div
               key={item.src}
@@ -272,7 +272,7 @@ export const SuccessStoryPage: React.FC = () => {
                 <img
                   src={item.src}
                   alt={item.label}
-                  className="block h-auto w-full transition duration-500 group-hover:scale-105"
+                  className={`block aspect-[4/3] w-full object-cover ${item.pos ?? 'object-top'} transition duration-500 group-hover:scale-105`}
                 />
               </div>
               <div className="px-4 py-3 text-xs font-medium text-zinc-300">

@@ -26,6 +26,7 @@ import { SuccessStoryPage } from './components/SuccessStoryPage';
 import { InternshipPage } from './components/InternshipPage';
 import { AboutPage } from './components/AboutPage';
 import { HiringPage } from './components/HiringPage';
+import { PosterPopup } from './components/PosterPopup';
 
 interface AppRoute {
   view: 'home' | 'services' | 'careers' | 'training' | 'hiring' | 'contact' | 'blogs' | 'success-story' | 'about' | 'our-work';
@@ -418,7 +419,7 @@ export function App() {
         </main>
       )}
 
-      <SiteFooter onDarkActiveChange={setIsFooterDarkActive} />
+      <SiteFooter onDarkActiveChange={setIsFooterDarkActive} indigo={route.view === 'training'} />
 
       <CaseStudyModal
         study={selectedStudy}
@@ -428,6 +429,7 @@ export function App() {
           el?.scrollIntoView({ behavior: 'smooth' });
         }}
       />
+      <PosterPopup />
     </div>
   );
 }

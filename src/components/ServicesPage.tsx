@@ -359,14 +359,38 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
   const [activeIndex, setActiveIndex] = useState(0);
   const [corePulse, setCorePulse] = useState(0);
   const [orbitExpanded, setOrbitExpanded] = useState(true);
+  const [mangaloreTime, setMangaloreTime] = useState(() =>
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    }).format(new Date())
+  );
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const whoWeAreRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 120,
     damping: 24,
     restDelta: 0.001,
   });
-  const heroParallaxY = useTransform(smoothProgress, [0, 0.3], [0, 60]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setMangaloreTime(
+        new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Kolkata',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false,
+        }).format(new Date())
+      );
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     if (selectedSlug) return;
@@ -713,71 +737,244 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
         style={{ scaleX: smoothProgress }}
         className="fixed left-0 right-0 top-0 z-50 h-1 origin-left bg-gradient-to-r from-emerald-500 via-teal-400 to-sky-500"
       />
-      {/* Top Hero Header */}
-      <section className="relative flex min-h-screen flex-col justify-center overflow-hidden border-b border-zinc-200/80 bg-gradient-to-br from-emerald-50/80 via-slate-50 to-sky-50/80 pt-24 pb-16">
-        {/* Subtle architectural grid & floating ambient glows */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.35]"
-          style={{
-            backgroundImage:
-              'radial-gradient(#94a3b8 1px, transparent 1px)',
-            backgroundSize: '24px 24px',
-          }}
-        />
-        <motion.div
-          animate={{ y: [0, -16, 0], x: [0, 10, 0] }}
-          transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-          className="pointer-events-none absolute -top-28 left-1/2 h-96 w-[44rem] -translate-x-1/2 rounded-full bg-gradient-to-tr from-emerald-400/25 via-sky-400/20 to-violet-400/25 blur-3xl"
-        />
+      {/* Top Editorial Hero */}
+      <section className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-black px-5 pb-10 pt-24 text-white sm:px-8 lg:px-14">
+        {/* Flowing Smoke / Silk Wave Background */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <svg
+            viewBox="0 0 1440 900"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-full w-full object-cover"
+            preserveAspectRatio="xMidYMid slice"
+          >
+            <defs>
+              <linearGradient id="e26Wave1" x1="0%" y1="60%" x2="100%" y2="10%">
+                <stop offset="0%" stopColor="#ffffff" stopOpacity="0.02" />
+                <stop offset="40%" stopColor="#e4e4e7" stopOpacity="0.24" />
+                <stop offset="75%" stopColor="#ffffff" stopOpacity="0.42" />
+                <stop offset="100%" stopColor="#ffffff" stopOpacity="0.12" />
+              </linearGradient>
+              <linearGradient id="e26Wave2" x1="5%" y1="80%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#ffffff" stopOpacity="0.03" />
+                <stop offset="45%" stopColor="#d4d4d8" stopOpacity="0.28" />
+                <stop offset="85%" stopColor="#ffffff" stopOpacity="0.52" />
+                <stop offset="100%" stopColor="#ffffff" stopOpacity="0.15" />
+              </linearGradient>
+              <filter id="e26Blur" x="-15%" y="-15%" width="130%" height="130%">
+                <feGaussianBlur stdDeviation="16" />
+              </filter>
+            </defs>
+            <motion.path
+              d="M-80 620 C 220 720, 480 560, 680 360 C 860 180, 1120 140, 1520 60 L 1520 260 C 1180 320, 920 260, 720 450 C 520 640, 240 820, -80 710 Z"
+              initial={{ d: 'M-80 620 C 220 720, 480 560, 680 360 C 860 180, 1120 140, 1520 60 L 1520 260 C 1180 320, 920 260, 720 450 C 520 640, 240 820, -80 710 Z' }}
+              fill="url(#e26Wave1)"
+              filter="url(#e26Blur)"
+              animate={{
+                d: [
+                  'M-80 620 C 220 720, 480 560, 680 360 C 860 180, 1120 140, 1520 60 L 1520 260 C 1180 320, 920 260, 720 450 C 520 640, 240 820, -80 710 Z',
+                  'M-80 560 C 240 640, 500 460, 710 300 C 900 150, 1160 210, 1520 110 L 1520 310 C 1160 360, 900 220, 700 410 C 500 600, 220 760, -80 660 Z',
+                  'M-80 620 C 220 720, 480 560, 680 360 C 860 180, 1120 140, 1520 60 L 1520 260 C 1180 320, 920 260, 720 450 C 520 640, 240 820, -80 710 Z',
+                ],
+                opacity: [0.8, 1, 0.8],
+              }}
+              transition={{
+                duration: 9,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+            />
+            <motion.path
+              d="M-40 520 C 260 660, 520 480, 740 280 C 930 110, 1190 130, 1500 20"
+              initial={{ d: 'M-40 520 C 260 660, 520 480, 740 280 C 930 110, 1190 130, 1500 20' }}
+              stroke="url(#e26Wave2)"
+              strokeWidth="3"
+              animate={{
+                d: [
+                  'M-40 520 C 260 660, 520 480, 740 280 C 930 110, 1190 130, 1500 20',
+                  'M-40 470 C 280 580, 540 400, 760 240 C 960 90, 1210 190, 1500 80',
+                  'M-40 520 C 260 660, 520 480, 740 280 C 930 110, 1190 130, 1500 20',
+                ],
+                opacity: [0.7, 1, 0.7],
+              }}
+              transition={{
+                duration: 7,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+            />
+            <motion.path
+              d="M-60 560 C 240 700, 510 510, 730 310 C 920 140, 1200 170, 1510 90"
+              initial={{ d: 'M-60 560 C 240 700, 510 510, 730 310 C 920 140, 1200 170, 1510 90' }}
+              stroke="url(#e26Wave1)"
+              strokeWidth="2"
+              animate={{
+                d: [
+                  'M-60 560 C 240 700, 510 510, 730 310 C 920 140, 1200 170, 1510 90',
+                  'M-60 610 C 220 750, 490 560, 710 360 C 900 190, 1180 120, 1510 40',
+                  'M-60 560 C 240 700, 510 510, 730 310 C 920 140, 1200 170, 1510 90',
+                ],
+                opacity: [0.6, 0.95, 0.6],
+              }}
+              transition={{
+                duration: 10,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+            />
+            <motion.path
+              d="M40 660 C 340 740, 590 540, 810 340 C 1010 160, 1240 210, 1520 160"
+              initial={{ d: 'M40 660 C 340 740, 590 540, 810 340 C 1010 160, 1240 210, 1520 160' }}
+              stroke="url(#e26Wave2)"
+              strokeWidth="1.5"
+              animate={{
+                d: [
+                  'M40 660 C 340 740, 590 540, 810 340 C 1010 160, 1240 210, 1520 160',
+                  'M40 600 C 320 680, 570 480, 790 290 C 990 120, 1220 260, 1520 210',
+                  'M40 660 C 340 740, 590 540, 810 340 C 1010 160, 1240 210, 1520 160',
+                ],
+                opacity: [0.5, 0.9, 0.5],
+              }}
+              transition={{
+                duration: 8,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+            />
+          </svg>
+        </div>
 
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
+        {/* Top Back Navigation */}
+        <div className="relative z-10 mx-auto w-full max-w-7xl">
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            className="flex flex-wrap items-center justify-between gap-4"
+            onClick={onBackHome}
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-medium text-zinc-300 backdrop-blur-sm transition hover:border-white/30 hover:text-white"
           >
-            <button
-              type="button"
-              onClick={onBackHome}
-              className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white/90 px-4 py-1.5 text-xs font-semibold text-zinc-700 shadow-sm backdrop-blur transition hover:border-zinc-300 hover:bg-zinc-50"
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to Home
+          </motion.button>
+        </div>
+
+        {/* Center Editorial Typography */}
+        <div className="relative z-10 mx-auto my-auto w-full max-w-7xl py-12">
+          <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-12">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="lg:col-span-8"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Back to Home
-            </button>
+              <h1 className="font-heading text-5xl font-light uppercase leading-[1.02] tracking-tight text-white sm:text-7xl lg:text-[5.5rem]">
+                <span className="block">FULL-SERVICE</span>
+                <span className="mt-1 flex items-center gap-5 sm:gap-8">
+                  <span className="h-[1px] w-16 shrink-0 bg-white/75 sm:w-32 lg:w-40" />
+                  <span>ENGINEERING</span>
+                </span>
+                <span className="mt-1 block">STUDIO</span>
+              </h1>
+            </motion.div>
 
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold text-emerald-700">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>7 Core Practices · End-to-End Delivery</span>
-            </div>
-          </motion.div>
-
-          <div className="mt-6 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-            {/* Left: Heading, Subtitle & Quick-jump Pills */}
-            <div className="lg:col-span-7">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.08 }}
-              >
-                <h1 className="font-heading text-5xl font-bold tracking-tight text-zinc-950 sm:text-6xl lg:text-[4rem] lg:leading-[1.05]">
-                  Services built for{' '}
-                  <span className="bg-gradient-to-r from-emerald-600 via-teal-500 to-sky-600 bg-clip-text text-transparent">
-                    real scale
-                  </span>
-                  <span className="text-emerald-500">.</span>
-                </h1>
-                <p className="mt-5 max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg">
-                  From custom software and AI automation to cybersecurity and digital growth — we engineer connected systems that move your business forward.
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.15 }}
+              className="lg:col-span-4"
+            >
+              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-md">
+                <div className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-widest text-emerald-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  <span>E26 Vision &amp; Practices</span>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-zinc-200 sm:text-base">
+                  Engineering connected websites, custom software, mobile apps, and AI automation that drive measurable growth.
                 </p>
-              </motion.div>
+                <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-white/10 pt-4 text-xs text-zinc-300">
+                  <div className="rounded-lg bg-white/[0.04] px-3 py-2">Web &amp; Software</div>
+                  <div className="rounded-lg bg-white/[0.04] px-3 py-2">AI &amp; Automation</div>
+                  <div className="rounded-lg bg-white/[0.04] px-3 py-2">Cybersecurity</div>
+                  <div className="rounded-lg bg-white/[0.04] px-3 py-2">Cloud &amp; IT Infra</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => scrollToService(0)}
+                  className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-400"
+                >
+                  <span>Explore Services</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+
+        {/* Bottom Hero Bar: Live Mangalore Time & Scroll Down */}
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between pt-6 text-xs text-zinc-400 sm:text-sm">
+          <div className="inline-flex items-center gap-2.5 font-mono">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            <span>Mangalore, {mangaloreTime}</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => whoWeAreRef.current?.scrollIntoView({ behavior: 'smooth' })}
+            className="inline-flex items-center gap-2 font-medium text-zinc-300 transition hover:text-white"
+          >
+            <span>&darr;</span>
+            <span>Scroll Down</span>
+          </button>
+        </div>
+      </section>
+
+      {/* Who We Are — Vision & Practice Overview */}
+      <section
+        ref={whoWeAreRef}
+        className="relative border-t border-white/10 bg-black px-5 py-20 text-white sm:px-8 sm:py-28 lg:px-14"
+      >
+        <div className="mx-auto max-w-7xl">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+            <motion.div
+              initial={{ opacity: 0, x: -24 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.55, ease: 'easeOut' }}
+              className="lg:col-span-4"
+            >
+              <p className="text-base font-medium tracking-wide text-zinc-300 sm:text-lg lg:text-xl">
+                Who we are -
+              </p>
+            </motion.div>
+
+            <div className="lg:col-span-8">
+              <motion.h2
+                initial={{ opacity: 0, y: 28 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.6, ease: 'easeOut' }}
+                className="font-heading text-4xl font-normal uppercase leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl"
+              >
+                TRANSFORMING YOUR BUSINESS WITH IMPACTFUL ENGINEERING &amp; DESIGN
+              </motion.h2>
+              <motion.p
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.55, delay: 0.12, ease: 'easeOut' }}
+                className="mt-6 max-w-2xl text-lg leading-relaxed text-zinc-400 sm:text-xl"
+              >
+                Guided by our vision to simplify complexity and empower ambitious teams, E26 unites custom software, AI automation, cybersecurity, and digital growth into one cohesive ecosystem.
+              </motion.p>
 
               {/* Quick-jump Service Pills */}
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.16 }}
-                className="mt-8 flex flex-wrap gap-2.5"
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.5, delay: 0.18, ease: 'easeOut' }}
+                className="mt-8 flex flex-wrap gap-2"
               >
                 {SERVICES.map((service, idx) => {
                   const Icon = service.icon;
@@ -785,165 +982,49 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
                     <motion.button
                       key={service.id}
                       type="button"
-                      whileHover={{ y: -2, scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
+                      whileHover={{ scale: 1.05, y: -2 }}
+                      whileTap={{ scale: 0.97 }}
                       onClick={() => scrollToService(idx)}
-                      className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
                         idx === activeIndex
-                          ? 'border-zinc-950 bg-zinc-950 text-white shadow-md'
-                          : 'border-zinc-200 bg-white/90 text-zinc-700 hover:border-zinc-400 hover:bg-zinc-50'
+                          ? 'border-emerald-400 bg-emerald-500/15 text-emerald-300'
+                          : 'border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:border-zinc-700 hover:text-white'
                       }`}
                     >
-                      <Icon className="h-3.5 w-3.5 text-emerald-500" />
+                      <Icon className="h-3.5 w-3.5 text-emerald-400" />
                       <span>{service.title}</span>
                     </motion.button>
                   );
                 })}
               </motion.div>
-            </div>
 
-            {/* Right: Creative Animated Orbital Constellation */}
-            <motion.div
-              style={{ y: heroParallaxY }}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6, delay: 0.15 }}
-              className="flex items-center justify-center lg:col-span-5"
-            >
-              <div className="relative flex h-[290px] w-[290px] items-center justify-center">
-                {/* Ambient center glow */}
-                <div className="pointer-events-none absolute h-52 w-52 rounded-full bg-gradient-to-tr from-emerald-500/25 via-sky-500/20 to-violet-500/25 blur-3xl" />
-
-                {/* Outer rotating dashed ring */}
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
-                  className="absolute inset-2 rounded-full border border-dashed border-zinc-300/80"
-                />
-
-                {/* Middle counter-rotating ring */}
-                <motion.div
-                  animate={{ rotate: -360 }}
-                  transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
-                  className="absolute inset-12 rounded-full border border-emerald-500/30"
-                />
-
-                {/* Inner ring */}
-                <div className="absolute inset-24 rounded-full border border-zinc-200 bg-white/60 shadow-inner backdrop-blur-sm" />
-
-                {/* Double Shockwave Ripple on E26 Click */}
-                {corePulse > 0 && (
-                  <>
-                    <motion.div
-                      key={`wave-1-${corePulse}`}
-                      initial={{ scale: 0.8, opacity: 0.85 }}
-                      animate={{ scale: 2.8, opacity: 0 }}
-                      transition={{ duration: 0.8, ease: 'easeOut' }}
-                      className="pointer-events-none absolute z-10 h-20 w-20 rounded-full border-2 border-emerald-400"
-                    />
-                    <motion.div
-                      key={`wave-2-${corePulse}`}
-                      initial={{ scale: 0.8, opacity: 0.7 }}
-                      animate={{ scale: 3.4, opacity: 0 }}
-                      transition={{ duration: 1.0, delay: 0.1, ease: 'easeOut' }}
-                      className="pointer-events-none absolute z-10 h-20 w-20 rounded-full border border-sky-400"
-                    />
-                  </>
-                )}
-                <motion.button
-                  type="button"
-                  onClick={() => setCorePulse((c) => c + 1)}
-                  whileHover={{ scale: 1.08 }}
-                  whileTap={{ scale: 0.92 }}
-                  animate={
-                    corePulse > 0
-                      ? { rotate: [0, 360], scale: [1, 1.22, 1] }
-                      : { scale: [1, 1.05, 1] }
-                  }
-                  transition={
-                    corePulse > 0
-                      ? { duration: 0.65, ease: 'easeOut' }
-                      : { duration: 3.5, repeat: Infinity, ease: 'easeInOut' }
-                  }
-                  aria-label="Animate E26 Core"
-                  className="relative z-30 flex h-20 w-20 cursor-pointer items-center justify-center rounded-2xl bg-zinc-950 text-white shadow-xl ring-1 ring-white/15 transition-shadow hover:shadow-emerald-500/25"
-                >
-                  <span className="font-heading text-xl font-bold tracking-tight">E26</span>
-                </motion.button>
-
-                {/* Slow-Motion Orbiting Ring with All 7 Service Nodes */}
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
-                  className="pointer-events-none absolute inset-0 z-20"
-                >
-                  {SERVICES.map((item, idx) => {
-                    const NodeIcon = item.icon;
-                    const angleDeg = (idx * 360) / SERVICES.length - 90;
-                    const angleRad = (angleDeg * Math.PI) / 180;
-                    const radiusPct = 46;
-                    const leftPct = 50 + radiusPct * Math.cos(angleRad);
-                    const topPct = 50 + radiusPct * Math.sin(angleRad);
-
-                    return (
-                      <motion.button
-                        key={`${item.id}-${corePulse}`}
-                        type="button"
-                        onClick={() => scrollToService(idx)}
-                        initial={corePulse > 0 ? { scale: 1 } : false}
-                        animate={{
-                          scale: corePulse > 0 ? [1, 1.35, 1] : 1,
-                          rotate: -360,
-                        }}
-                        transition={{
-                          scale: { duration: 0.5, delay: idx * 0.05, ease: 'easeOut' },
-                          rotate: { duration: 40, repeat: Infinity, ease: 'linear' },
-                        }}
-                        whileHover={{ scale: 1.2 }}
-                        title={item.title}
-                        style={{
-                          left: `${leftPct}%`,
-                          top: `${topPct}%`,
-                          transform: 'translate(-50%, -50%)',
-                        }}
-                        className="pointer-events-auto absolute -ml-5 -mt-5 flex h-10 w-10 items-center justify-center rounded-2xl border border-zinc-200 bg-white shadow-lg transition-colors hover:border-zinc-950"
-                      >
-                        <NodeIcon className={`h-4 w-4 ${item.accent.replace('-400', '-600')}`} />
-                      </motion.button>
-                    );
-                  })}
-                </motion.div>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* Dark Statement Banner */}
-      <section className="relative overflow-hidden bg-zinc-950 py-20 text-white sm:py-24">
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-emerald-500/10 via-transparent to-sky-500/10" />
-        <div className="relative mx-auto flex max-w-7xl flex-col justify-between gap-10 px-5 sm:px-8 lg:flex-row lg:items-center lg:px-12">
-          <p className="max-w-2xl font-heading text-3xl font-semibold leading-snug tracking-tight text-zinc-100 sm:text-4xl lg:text-[2.5rem]">
-            Not Mere Services — It&apos;s A Complete Digital Ecosystem For Your Business.
-          </p>
-          <div className="grid grid-cols-3 gap-8 border-t border-zinc-800 pt-8 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0">
-            <div>
-              <p className="font-heading text-3xl font-bold text-emerald-400 sm:text-4xl lg:text-5xl">
-                <CountUpNumber target={7} padZero />
-              </p>
-              <p className="mt-1.5 text-sm text-zinc-300">Core Practices</p>
-            </div>
-            <div>
-              <p className="font-heading text-3xl font-bold text-sky-400 sm:text-4xl lg:text-5xl">
-                <CountUpNumber target={100} suffix="+" />
-              </p>
-              <p className="mt-1.5 text-sm text-zinc-300">Systems Shipped</p>
-            </div>
-            <div>
-              <p className="font-heading text-3xl font-bold text-violet-400 sm:text-4xl lg:text-5xl">
-                <CountUpNumber target={24} suffix="/7" />
-              </p>
-              <p className="mt-1.5 text-sm text-zinc-300">Active Support</p>
+              {/* Key Metrics */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.55, delay: 0.24, ease: 'easeOut' }}
+                className="mt-12 grid grid-cols-3 gap-8 border-t border-white/10 pt-8"
+              >
+                <div>
+                  <p className="font-heading text-3xl font-bold text-emerald-400 sm:text-4xl">
+                    <CountUpNumber target={7} padZero />
+                  </p>
+                  <p className="mt-1.5 text-xs text-zinc-400 sm:text-sm">Core Practices</p>
+                </div>
+                <div>
+                  <p className="font-heading text-3xl font-bold text-white sm:text-4xl">
+                    <CountUpNumber target={100} suffix="+" />
+                  </p>
+                  <p className="mt-1.5 text-xs text-zinc-400 sm:text-sm">Systems Shipped</p>
+                </div>
+                <div>
+                  <p className="font-heading text-3xl font-bold text-white sm:text-4xl">
+                    <CountUpNumber target={24} suffix="/7" />
+                  </p>
+                  <p className="mt-1.5 text-xs text-zinc-400 sm:text-sm">Active Support</p>
+                </div>
+              </motion.div>
             </div>
           </div>
         </div>

@@ -58,6 +58,8 @@ export const CareersPage: React.FC<CareersPageProps> = ({
   const [internFilter, setInternFilter] = useState<'all' | SchoolId>('all');
   const [heroTrackIdx, setHeroTrackIdx] = useState(0);
   const [heroHovered, setHeroHovered] = useState(false);
+  const [activePathway, setActivePathway] = useState<'training' | 'internship' | 'hiring'>('training');
+  const [selectedTrackId, setSelectedTrackId] = useState<string>(INTERNSHIP_TRACKS[0]?.id ?? '');
   const [modalTarget, setModalTarget] = useState<{
     kind: 'Internship' | 'Full-Time Role';
     title: string;
@@ -325,363 +327,319 @@ export const CareersPage: React.FC<CareersPageProps> = ({
 
   return (
     <div ref={pageRef} className="min-h-screen bg-white bg-arch-grid pt-16 text-zinc-950">
-      {/* 1. HERO + FLOATING PIPELINE STAGE + 3 CORE PILLARS (Training, Internship, Hiring) */}
-      <section className="relative overflow-hidden border-b border-zinc-200 px-5 pb-20 pt-14 sm:px-8 lg:px-12">
-        {/* Ambient Background Glow Orbs */}
-        <div className="e26-cr-orb-a pointer-events-none absolute -right-24 -top-20 h-96 w-96 rounded-full bg-indigo-500/15 blur-3xl" />
-        <div className="e26-cr-orb-b pointer-events-none absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-green-400/15 blur-3xl" />
+      {/* 1. REDESIGNED CREATIVE HERO: DARK EDITORIAL + INTERACTIVE PATHWAY COMMAND CENTER */}
+      <section className="relative overflow-hidden border-b border-zinc-800 bg-[#0A0A0C] text-zinc-100">
+        <div className="pointer-events-none absolute -top-36 left-1/2 h-[440px] w-[760px] -translate-x-1/2 rounded-full bg-emerald-500/15 blur-[130px]" />
 
-        <div className="relative mx-auto max-w-7xl">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <span className="e26-cr-hero inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white/90 px-4 py-1.5 text-xs font-semibold text-zinc-700 shadow-sm backdrop-blur-sm">
-              <span className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
-              Careers at E26 Media · Mangaluru · Bangalore · Dubai
-            </span>
-
+        <div className="relative mx-auto max-w-7xl px-5 pb-16 pt-12 sm:px-8 lg:px-12 lg:pt-16">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800/80 pb-6">
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-zinc-800 bg-zinc-900/90 px-4 py-1.5 text-xs font-semibold text-zinc-300">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+              Careers at E26 · Mangaluru · Bangalore · Dubai
+            </div>
             <button
-              type="button"
               onClick={onBackHome}
-              className="e26-cr-hero inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-zinc-600 shadow-sm transition hover:border-zinc-400 hover:text-zinc-950"
+              className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900/80 px-4 py-1.5 text-xs font-semibold text-zinc-300 transition hover:border-zinc-700 hover:bg-zinc-800 hover:text-white"
             >
               ← Back to Studio Home
             </button>
           </div>
 
-          {/* 12-Col Hero Grid: Left Typography & Quick Metrics | Right Floating Orbital Talent Stage */}
-          <div className="mt-8 grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* LEFT */}
+          <div className="mt-12 grid items-start gap-12 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <h1 className="e26-cr-hero font-heading text-4xl font-bold leading-[1.06] tracking-tight text-zinc-950 sm:text-6xl lg:text-[4.25rem]">
-                Learn It. Build It.{' '}
-                <span className="relative inline-block text-green-600">
-                  Ship With E26.
-                  <svg
-                    viewBox="0 0 320 18"
-                    className="pointer-events-none absolute -bottom-2 left-0 h-3.5 w-full"
-                    fill="none"
-                  >
-                    <motion.path
-                      d="M4 12 C78 3, 184 15, 316 6"
-                      stroke="#22c55e"
-                      strokeWidth="4.5"
-                      strokeLinecap="round"
-                      strokeDasharray={340}
-                      initial={{ strokeDashoffset: 340 }}
-                      animate={{ strokeDashoffset: 0 }}
-                      transition={{ duration: 0.95, delay: 0.2, ease: 'easeOut' }}
-                    />
-                  </svg>
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold tracking-wider text-emerald-300">
+                <Sparkles className="h-3.5 w-3.5" />
+                TRAIN → INTERN → SHIP
+              </div>
+
+              <h1 className="mt-6 text-4xl font-bold tracking-tight text-white sm:text-6xl lg:text-[4.25rem] lg:leading-[1.04]">
+                Build Things That{' '}
+                <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
+                  Actually Ship.
                 </span>
               </h1>
 
-              <p className="e26-cr-hero mt-6 max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg">
+              <p className="mt-6 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
                 Founded in Mangaluru in 2023 around clean code and zero bloated templates, E26 Media
                 grows talent across three interconnected pathways: studio{' '}
-                <strong className="text-zinc-950">Training</strong>, production{' '}
-                <strong className="text-zinc-950">Internship</strong>, and full-time{' '}
-                <strong className="text-zinc-950">Hiring</strong>.
+                <span className="font-semibold text-white">Training</span>, production{' '}
+                <span className="font-semibold text-white">Internship</span>, and full-time{' '}
+                <span className="font-semibold text-white">Hiring</span>.
               </p>
 
-              {/* Quick Studio Proof Strip */}
-              <div className="e26-cr-hero mt-7 flex flex-wrap items-center gap-3">
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <button
-                  type="button"
                   onClick={() => onOpenTraining(null)}
-                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#4C75FF] to-[#1A4FFF] px-6 py-3.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/25 transition hover:-translate-y-0.5 hover:brightness-110 sm:text-sm"
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-400 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-300"
                 >
                   <GraduationCap className="h-4 w-4" />
                   Launch Training Academy
                   <ArrowRight className="h-4 w-4" />
                 </button>
                 <button
-                  type="button"
                   onClick={() =>
                     document
                       .getElementById('careers-hiring')
-                      ?.scrollIntoView({ behavior: 'smooth' })
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                   }
-                  className="inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-white px-5 py-3.5 text-xs font-bold text-zinc-900 shadow-sm transition hover:-translate-y-0.5 hover:border-zinc-950 sm:text-sm"
+                  className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900/90 px-5 py-3 text-sm font-semibold text-zinc-100 transition hover:border-zinc-500 hover:bg-zinc-800"
                 >
                   View {OPEN_POSITIONS.length} Open Roles
                   <ArrowUpRight className="h-4 w-4" />
                 </button>
               </div>
+
+              <div className="mt-12 grid grid-cols-3 gap-4 border-t border-zinc-800/80 pt-8">
+                <div>
+                  <div className="text-2xl font-bold text-white sm:text-3xl">10</div>
+                  <div className="mt-1 text-xs text-zinc-400">Official Specialisations</div>
+                </div>
+                <div>
+                  <div className="text-2xl font-bold text-white sm:text-3xl">
+                    {INTERNSHIP_TRACKS.length}
+                  </div>
+                  <div className="mt-1 text-xs text-zinc-400">Internship Tracks</div>
+                </div>
+                <div>
+                  <div className="text-2xl font-bold text-white sm:text-3xl">
+                    {OPEN_POSITIONS.length}
+                  </div>
+                  <div className="mt-1 text-xs text-zinc-400">Open Core Roles</div>
+                </div>
+              </div>
             </div>
 
-            {/* RIGHT SIDE: Creative Orbital Talent Pipeline & Floating Live Cards */}
-            <div
-              onMouseEnter={() => setHeroHovered(true)}
-              onMouseLeave={() => setHeroHovered(false)}
-              className="e26-cr-hero relative flex min-h-[340px] items-center justify-center lg:col-span-5"
-            >
-              {/* Rotating Orbital Rings */}
-              <div className="e26-cr-orbit-cw pointer-events-none absolute h-[320px] w-[320px] rounded-full border border-dashed border-indigo-300/80 sm:h-[370px] sm:w-[370px]">
-                <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-[#4C75FF] shadow-[0_0_12px_rgba(76,117,255,0.8)]" />
-                <span className="absolute bottom-8 right-6 h-2.5 w-2.5 rounded-full bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.8)]" />
-              </div>
-              <div className="e26-cr-orbit-ccw pointer-events-none absolute h-[245px] w-[245px] rounded-full border border-zinc-200 sm:h-[280px] sm:w-[280px]">
-                <span className="absolute -bottom-1 left-1/3 h-2.5 w-2.5 rounded-full bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.75)]" />
-              </div>
-
-              {/* Top-Right Floating Pill */}
-              <div className="e26-cr-float-pill pointer-events-none absolute -top-1 right-0 z-20 hidden items-center gap-2.5 rounded-2xl border border-zinc-200 bg-white/95 px-3.5 py-2 shadow-lg shadow-zinc-900/10 backdrop-blur-md sm:inline-flex">
-                <span className="relative flex h-2.5 w-2.5 items-center justify-center">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-70" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
-                </span>
-                <div>
-                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-900">
-                    Active Cohorts &amp; Hiring
-                  </p>
-                  <p className="text-[10px] text-zinc-500">Mangaluru · Bangalore</p>
-                </div>
-              </div>
-
-              {/* Bottom-Left Floating Pill */}
-              <div className="e26-cr-float-pill pointer-events-none absolute -bottom-2 left-0 z-20 hidden items-center gap-2.5 rounded-2xl border border-zinc-200 bg-white/95 px-3.5 py-2 shadow-lg shadow-zinc-900/10 backdrop-blur-md sm:inline-flex">
-                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-100 text-[#4C75FF]">
-                  <Sparkles className="h-3.5 w-3.5" />
-                </span>
-                <div>
-                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-900">
-                    Train → Intern → Ship
-                  </p>
-                  <p className="text-[10px] text-zinc-500">Direct PPO Conversion</p>
-                </div>
-              </div>
-
-              {/* Main Dark Floating Pipeline Stage Card */}
-              <div className="e26-cr-stage-card relative z-10 w-full max-w-md overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-6 text-white shadow-[0_26px_70px_rgba(9,9,11,0.28)] sm:p-7">
-                <div
-                  className="absolute inset-x-0 top-0 h-1 transition-colors duration-500"
-                  style={{ backgroundColor: activeStage.accent }}
-                />
-                <div
-                  className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full opacity-25 blur-2xl transition-colors duration-500"
-                  style={{ backgroundColor: activeStage.accent }}
-                />
-
-                {/* Top Step Switcher Pills */}
-                <div className="relative z-10 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
-                    {HERO_STAGE_ITEMS.map((item, idx) => (
+            <div className="lg:col-span-5">
+              <div className="rounded-3xl border border-zinc-800 bg-zinc-900/75 p-2 shadow-2xl backdrop-blur-xl">
+                <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-zinc-950/90 p-1.5">
+                  {(['training', 'internship', 'hiring'] as const).map((key) => {
+                    const isActive = activePathway === key;
+                    return (
                       <button
-                        key={item.step}
-                        type="button"
-                        onClick={() => setHeroTrackIdx(idx)}
-                        className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold transition ${
-                          idx === heroTrackIdx
-                            ? 'bg-white text-zinc-950 shadow'
-                            : 'bg-zinc-900 text-zinc-400 hover:text-white'
+                        key={key}
+                        onClick={() => setActivePathway(key)}
+                        className={`rounded-xl px-3 py-2.5 text-xs font-semibold capitalize transition ${
+                          isActive
+                            ? 'bg-zinc-800 text-white shadow-sm'
+                            : 'text-zinc-400 hover:text-zinc-200'
                         }`}
                       >
-                        0{idx + 1}
+                        {key}
                       </button>
-                    ))}
-                  </div>
-                  <span className="rounded-full border border-zinc-800 bg-zinc-900 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-300">
-                    {activeStage.badge}
-                  </span>
+                    );
+                  })}
                 </div>
 
                 <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeStage.step}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.25 }}
-                    className="relative z-10 mt-5"
-                  >
-                    <p
-                      className="font-mono text-xs font-bold uppercase tracking-widest"
-                      style={{ color: activeStage.accent }}
+                  {activePathway === 'training' && (
+                    <motion.div
+                      key="training"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.2 }}
+                      className="p-5 sm:p-6"
                     >
-                      {activeStage.step}
-                    </p>
-                    <h2 className="mt-1.5 font-heading text-2xl font-bold text-white">
-                      {activeStage.title}
-                    </h2>
-                    <p className="mt-2 text-xs leading-relaxed text-zinc-400 sm:text-sm">
-                      {activeStage.detail}
-                    </p>
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-2 text-xs font-semibold text-violet-300">
+                          <GraduationCap className="h-4 w-4" />
+                          01 · Studio Training
+                        </span>
+                        <span className="rounded-full border border-zinc-700 bg-zinc-800/80 px-2.5 py-0.5 text-[11px] text-zinc-300">
+                          Offline · Online · Hybrid
+                        </span>
+                      </div>
+                      <h2 className="mt-4 text-xl font-bold text-white sm:text-2xl">
+                        Master Production Craft in 3 or 6 Months.
+                      </h2>
+                      <p className="mt-2.5 text-sm leading-relaxed text-zinc-400">
+                        10 official specialisations across Engineering, AI &amp; Data, Cybersecurity,
+                        Design, Video, and Marketing.
+                      </p>
+                      <ul className="mt-5 space-y-2.5 text-xs text-zinc-300">
+                        <li className="flex items-center gap-2">
+                          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                          3-Month Path: 2M Training + 1M Applied Internship
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                          6-Month Path: 4M Training + 2M Applied Internship
+                        </li>
+                      </ul>
+                      <div className="mt-6 flex items-center justify-between rounded-2xl border border-zinc-800 bg-zinc-950/70 p-4">
+                        <div>
+                          <div className="text-2xl font-bold text-white">10</div>
+                          <div className="text-[11px] text-zinc-400">Official Specialisations</div>
+                        </div>
+                        <button
+                          onClick={() => onOpenTraining(null)}
+                          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:opacity-95"
+                        >
+                          Enter Academy
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
 
-                    <div className="mt-5 flex items-center justify-between rounded-xl border border-zinc-800/80 bg-zinc-900/70 px-3.5 py-2.5 text-xs">
-                      <span className="font-mono text-[11px] text-zinc-300">
-                        {activeStage.metric}
-                      </span>
-                      <span className="h-2 w-2 rounded-full bg-green-400 animate-pulse" />
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={activeStage.action}
-                      className="mt-4 inline-flex w-full items-center justify-between rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-zinc-950 transition hover:bg-green-400"
+                  {activePathway === 'internship' && (
+                    <motion.div
+                      key="internship"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.2 }}
+                      className="p-5 sm:p-6"
                     >
-                      <span>{activeStage.cta}</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
-                  </motion.div>
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-300">
+                          <Compass className="h-4 w-4" />
+                          02 · Guided Internship
+                        </span>
+                        <span className="rounded-full border border-zinc-700 bg-zinc-800/80 px-2.5 py-0.5 text-[11px] text-zinc-300">
+                          1–3 Months · Real Builds
+                        </span>
+                      </div>
+                      <h2 className="mt-4 text-xl font-bold text-white sm:text-2xl">
+                        Ship Real Client &amp; Studio Systems.
+                      </h2>
+                      <p className="mt-2.5 text-sm leading-relaxed text-zinc-400">
+                        Apply your training on live studio builds at Shellmar Complex, Kankanady
+                        (Mangaluru) or online/hybrid.
+                      </p>
+                      <ul className="mt-5 space-y-2.5 text-xs text-zinc-300">
+                        <li className="flex items-center gap-2">
+                          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                          Code reviews, live deployments &amp; portfolio proof
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                          Direct PPO conversion pathway into E26 Media
+                        </li>
+                      </ul>
+                      <div className="mt-6 flex items-center justify-between rounded-2xl border border-zinc-800 bg-zinc-950/70 p-4">
+                        <div>
+                          <div className="text-2xl font-bold text-white">
+                            {INTERNSHIP_TRACKS.length}
+                          </div>
+                          <div className="text-[11px] text-zinc-400">Active Internship Tracks</div>
+                        </div>
+                        <button
+                          onClick={() => {
+                            window.location.hash = '#/careers/internship';
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:opacity-95"
+                        >
+                          Explore Tracks
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {activePathway === 'hiring' && (
+                    <motion.div
+                      key="hiring"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.2 }}
+                      className="p-5 sm:p-6"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-2 text-xs font-semibold text-amber-300">
+                          <Briefcase className="h-4 w-4" />
+                          03 · Core Studio Hiring
+                        </span>
+                        <span className="rounded-full border border-zinc-700 bg-zinc-800/80 px-2.5 py-0.5 text-[11px] text-zinc-300">
+                          Full-Time · Hybrid &amp; On-Site
+                        </span>
+                      </div>
+                      <h2 className="mt-4 text-xl font-bold text-white sm:text-2xl">
+                        Join the Core Builders Behind E26.
+                      </h2>
+                      <p className="mt-2.5 text-sm leading-relaxed text-zinc-400">
+                        We hire ambitious engineers, designers, and security specialists who value
+                        180ms performance and clean architecture.
+                      </p>
+                      <ul className="mt-5 space-y-2.5 text-xs text-zinc-300">
+                        <li className="flex items-center gap-2">
+                          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                          Fixed-quote accountability &amp; zero agency bloat
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                          Mangaluru HQ, Bengaluru &amp; Dubai project hubs
+                        </li>
+                      </ul>
+                      <div className="mt-6 flex items-center justify-between rounded-2xl border border-zinc-800 bg-zinc-950/70 p-4">
+                        <div>
+                          <div className="text-2xl font-bold text-white">
+                            {OPEN_POSITIONS.length}
+                          </div>
+                          <div className="text-[11px] text-zinc-400">Open Core Roles</div>
+                        </div>
+                        <button
+                          onClick={() =>
+                            onOpenHiring
+                              ? onOpenHiring()
+                              : document
+                                  .getElementById('careers-hiring')
+                                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                          }
+                          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:opacity-95"
+                        >
+                          View Roles
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
                 </AnimatePresence>
               </div>
             </div>
           </div>
-
-          {/* 3 Subtitle Pillar Cards with Floating Effect, Diagonal Sheen & 3D Tilt */}
-          <div className="mt-14 grid gap-6 lg:grid-cols-3">
-            {CAREER_PILLARS.map((pillar) => {
-              const isTraining = pillar.id === 'training';
-              const Icon =
-                pillar.id === 'training'
-                  ? GraduationCap
-                  : pillar.id === 'internship'
-                  ? Compass
-                  : Briefcase;
-
-              return (
-                <div key={pillar.id} className="e26-cr-pillar-float will-change-transform">
-                  <div
-                    onClick={() => handlePillarClick(pillar.id)}
-                    onMouseMove={handlePillarTiltMove}
-                    onMouseLeave={handlePillarTiltLeave}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        handlePillarClick(pillar.id);
-                      }
-                    }}
-                    className={`e26-cr-pillar group relative flex h-full cursor-pointer flex-col justify-between overflow-hidden rounded-3xl p-7 text-white shadow-xl transition-shadow duration-300 hover:shadow-2xl ${
-                      isTraining ? 'ring-2 ring-[#4C75FF]/60 ring-offset-2' : ''
-                    }`}
-                  >
-                    <div
-                      className={`absolute inset-0 bg-gradient-to-br ${pillar.accentGradient}`}
-                    />
-
-                    {/* Diagonal Glass Sheen Sweep */}
-                    <div className="pointer-events-none absolute -inset-x-full inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/15 to-transparent opacity-0 transition-all duration-700 group-hover:left-full group-hover:opacity-100" />
-
-                    <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-white/10 blur-2xl transition duration-500 group-hover:scale-125" />
-
-                    <div className="relative z-10">
-                      <div className="flex items-center justify-between">
-                        <span className="font-mono text-xs font-bold tracking-widest text-white/75">
-                          {pillar.number} · PILLAR
-                        </span>
-                        <span className="rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold backdrop-blur-sm">
-                          {pillar.badge}
-                        </span>
-                      </div>
-
-                      <div className="mt-6 flex items-center gap-3">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 backdrop-blur-sm transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110">
-                          <Icon className="h-5 w-5 text-white" />
-                        </div>
-                        <h2 className="font-heading text-3xl font-bold tracking-tight">
-                          {pillar.subtitle}
-                        </h2>
-                      </div>
-
-                      <p className="mt-4 text-base font-semibold leading-snug text-white">
-                        {pillar.headline}
-                      </p>
-                      <p className="mt-2.5 text-sm leading-relaxed text-white/80">
-                        {pillar.description}
-                      </p>
-
-                      <ul className="mt-5 space-y-2">
-                        {pillar.highlights.map((hl) => (
-                          <li key={hl} className="flex items-center gap-2 text-xs text-white/90">
-                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-300" />
-                            <span>{hl}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="relative z-10 mt-8 flex items-center justify-between border-t border-white/15 pt-4">
-                      <span className="text-sm font-bold">{pillar.ctaLabel}</span>
-                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-zinc-950 transition-all duration-300 group-hover:translate-x-1 group-hover:-rotate-12 group-hover:bg-green-300">
-                        <ArrowUpRight className="h-4 w-4" />
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
         </div>
-      </section>
 
-      {/* 2. TRAINING ACADEMY GATEWAY BANNER */}
-      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-12">
-        <div className="relative overflow-hidden rounded-[2rem] border border-[#1E275D] bg-[#000210] p-8 text-white shadow-2xl sm:p-12">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-75"
-            style={{
-              background:
-                'radial-gradient(circle at 85% 20%, rgba(76,117,255,0.32), transparent 48%), radial-gradient(circle at 15% 85%, rgba(124,58,237,0.28), transparent 45%)',
-            }}
-          />
-
-          <div className="relative z-10 grid items-center gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-semibold text-[#9BB4FF]">
-                <Sparkles className="h-3.5 w-3.5" />
-                01 · Training — Dedicated Academy Experience
-              </span>
-              <h2 className="mt-4 font-heading text-3xl font-bold leading-tight sm:text-5xl">
-                Step Inside E26 Academy.
-                <br />
-                Three Specialized Schools.
-              </h2>
-              <p className="mt-4 text-sm leading-relaxed text-[#A7ADBE] sm:text-base">
-                Launch our dedicated Training portal featuring a custom navigation bar, interactive
-                Schools showcase (Tech &amp; AI, Design, Growth &amp; Marketing), alumni Success
-                Stories, studio Blogs, and instant course enquiry.
-              </p>
-
-              <button
-                type="button"
-                onClick={() => onOpenTraining(null)}
-                className="mt-7 inline-flex items-center gap-2.5 rounded-full bg-gradient-to-b from-[#4C75FF] to-[#1A4FFF] px-7 py-3.5 text-sm font-bold text-white shadow-lg transition hover:scale-105"
+        <div className="overflow-hidden border-t border-zinc-800/80 bg-zinc-950 py-3.5">
+          <motion.div
+            className="flex w-max gap-8 whitespace-nowrap"
+            animate={{ x: ['-50%', '0%'] }}
+            transition={{ repeat: Infinity, duration: 24, ease: 'linear' }}
+          >
+            {[
+              'FULL-STACK ENGINEERING',
+              'AI & DATA SYSTEMS',
+              'CYBERSECURITY',
+              'UI/UX & PRODUCT DESIGN',
+              'PERFORMANCE MARKETING',
+              'VIDEO & MOTION',
+              'MANGALURU HQ',
+              'BENGALURU',
+              'DUBAI',
+              'FULL-STACK ENGINEERING',
+              'AI & DATA SYSTEMS',
+              'CYBERSECURITY',
+              'UI/UX & PRODUCT DESIGN',
+              'PERFORMANCE MARKETING',
+              'VIDEO & MOTION',
+              'MANGALURU HQ',
+              'BENGALURU',
+              'DUBAI',
+            ].map((item, idx) => (
+              <div
+                key={`${item}-${idx}`}
+                className="flex items-center gap-8 text-xs font-semibold tracking-[0.2em] text-zinc-500"
               >
-                Open Training Page <ArrowRight className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="grid gap-3 lg:col-span-6">
-              {TRAINING_SCHOOLS.map((sch, idx) => (
-                <button
-                  key={sch.id}
-                  type="button"
-                  onClick={() => onOpenTraining(sch.id)}
-                  className="group flex items-center justify-between gap-4 rounded-2xl border border-white/15 bg-white/[0.04] p-5 text-left backdrop-blur-sm transition hover:border-white/35 hover:bg-white/[0.09]"
-                >
-                  <div className="flex items-center gap-4">
-                    <span
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-bold text-white shadow"
-                      style={{ backgroundColor: sch.accentHex }}
-                    >
-                      0{idx + 1}
-                    </span>
-                    <div>
-                      <p className="font-heading text-lg font-bold text-white">{sch.shortName}</p>
-                      <p className="mt-0.5 text-xs text-[#9AA3C2]">{sch.tagline}</p>
-                    </div>
-                  </div>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
-                </button>
-              ))}
-            </div>
-          </div>
+                <span>{item}</span>
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/60" />
+              </div>
+            ))}
+          </motion.div>
         </div>
       </section>
 
-      {/* 3. SUBTITLE 02: TRAINING + INTERNSHIP TRACKS (OFFICIAL 10 SPECIALISATIONS) */}
       <section
         id="careers-internship"
         className="e26-cr-section scroll-mt-20 border-t border-zinc-200 px-5 py-20 sm:px-8 lg:px-12"
@@ -704,10 +662,15 @@ export const CareersPage: React.FC<CareersPageProps> = ({
 
           {/* Two Official Programme Paths Summary */}
           <div className="mt-10 grid gap-5 md:grid-cols-2">
-            {OFFICIAL_PROGRAMME_PATHS.map((path) => (
-              <div
+            {OFFICIAL_PROGRAMME_PATHS.map((path, idx) => (
+              <motion.div
                 key={path.id}
-                className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-7"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.35, delay: idx * 0.1 }}
+                whileHover={{ y: -4 }}
+                className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm transition-shadow hover:border-zinc-300 hover:shadow-lg sm:p-7"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-heading text-2xl font-bold text-zinc-950">{path.title}</span>
@@ -722,7 +685,7 @@ export const CareersPage: React.FC<CareersPageProps> = ({
                 <p className="mt-3 font-mono text-[11px] font-semibold text-emerald-700">
                   {path.note}
                 </p>
-              </div>
+              </motion.div>
             ))}
           </div>
 
@@ -757,14 +720,21 @@ export const CareersPage: React.FC<CareersPageProps> = ({
             </div>
           </div>
 
-          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filteredInternships.map((track: InternshipTrack) => (
-              <div
+          {/* 2-Column Balanced Bento Grid (5x2 = 10, zero orphan cards) */}
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
+            {filteredInternships.map((track: InternshipTrack, idx: number) => (
+              <motion.div
                 key={track.id}
-                className="e26-cr-card flex flex-col justify-between rounded-3xl border border-zinc-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:border-zinc-300 hover:shadow-xl"
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.35, delay: (idx % 2) * 0.08 }}
+                whileHover={{ y: -4 }}
+                className="group flex flex-col justify-between rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm transition-shadow hover:border-zinc-400 hover:shadow-xl sm:p-7"
               >
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                  {/* Top Bar */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-4">
                     <span
                       className="rounded-full px-3 py-1 text-[11px] font-bold"
                       style={{
@@ -774,31 +744,39 @@ export const CareersPage: React.FC<CareersPageProps> = ({
                     >
                       {track.code} · {track.school}
                     </span>
-                    <span className="font-mono text-[10px] font-semibold uppercase text-zinc-400">
+                    <span className="rounded-full bg-zinc-100 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase text-zinc-600">
                       {track.mode}
                     </span>
                   </div>
 
-                  <h3 className="mt-4 font-heading text-xl font-bold text-zinc-950">
-                    {track.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs font-semibold text-zinc-500">{track.duration}</p>
+                  {/* Title & Duration */}
+                  <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 className="font-heading text-xl font-bold text-zinc-950">
+                      {track.title}
+                    </h3>
+                    <span className="text-xs font-semibold text-zinc-500">{track.duration}</span>
+                  </div>
 
-                  {/* Modules List */}
-                  <ul className="mt-4 space-y-1.5 text-xs text-zinc-600">
+                  {/* Modules in 2-col mini grid */}
+                  <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
                     {track.modules.map((m) => (
-                      <li key={m.label}>
-                        <strong className="text-zinc-800">{m.label}:</strong> {m.detail}
-                      </li>
+                      <div
+                        key={m.label}
+                        className="rounded-xl border border-zinc-100 bg-zinc-50/80 p-3 text-xs text-zinc-600"
+                      >
+                        <div className="font-bold text-zinc-900">{m.label}</div>
+                        <div className="mt-0.5 leading-relaxed">{m.detail}</div>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
 
                   {/* Time Period Strip */}
-                  <div className="mt-4 rounded-xl border border-emerald-200/80 bg-emerald-50/70 px-3.5 py-2.5 text-xs font-bold text-emerald-950">
+                  <div className="mt-4 rounded-xl border border-emerald-200/80 bg-emerald-50/70 px-3.5 py-2 text-xs font-bold text-emerald-950">
                     Time Period: 3 MONTHS (2+1) · 6 MONTHS (4+2)
                   </div>
 
-                  <div className="mt-4 flex flex-wrap gap-1.5">
+                  {/* Skills */}
+                  <div className="mt-3.5 flex flex-wrap gap-1.5">
                     {track.skills.map((s) => (
                       <span
                         key={s}
@@ -810,15 +788,16 @@ export const CareersPage: React.FC<CareersPageProps> = ({
                   </div>
                 </div>
 
-                <div className="mt-6 border-t border-zinc-100 pt-4">
+                {/* Footer */}
+                <div className="mt-5 flex flex-col gap-3 border-t border-zinc-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
                   <p className="text-xs text-zinc-500">
                     <strong className="text-zinc-800">PROJECT /</strong> {track.project}
                   </p>
-                  <div className="mt-4 flex gap-2">
+                  <div className="flex shrink-0 gap-2">
                     <button
                       type="button"
                       onClick={() => openApplication('Internship', `${track.code} ${track.title}`)}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-zinc-950 py-3 text-xs font-bold text-white transition hover:bg-green-600"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-green-600"
                     >
                       Apply Now <ArrowRight className="h-3.5 w-3.5" />
                     </button>
@@ -826,14 +805,14 @@ export const CareersPage: React.FC<CareersPageProps> = ({
                       href={ACADEMY_REGISTRATION_INFO.formUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1 rounded-xl border border-zinc-200 px-3.5 py-3 text-xs font-bold text-zinc-700 transition hover:border-zinc-950 hover:text-zinc-950"
+                      className="inline-flex items-center justify-center gap-1 rounded-xl border border-zinc-200 px-3 py-2.5 text-xs font-bold text-zinc-700 transition hover:border-zinc-950 hover:text-zinc-950"
                       title="Open Registration Form"
                     >
                       Form <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
 

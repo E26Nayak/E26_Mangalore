@@ -18,6 +18,7 @@ import {
   Clock,
   Monitor,
   Quote,
+  MessageCircle,
 } from 'lucide-react';
 import { OFFICIAL_TRAINING_CATALOG } from '../data/careersData';
 import { CASE_STUDIES as PORTFOLIO_PROJECTS } from '../data/e26Data';
@@ -1225,6 +1226,17 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
       </footer>
 
       {/* Floating Bottom-Right E26 Back Button (matching reference bottom-right pill) */}
+      {/* Floating WhatsApp Icon Button above E26 Button */}
+      <a
+        href="https://wa.me/917337753124"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat on WhatsApp"
+        className="fixed bottom-16 right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white shadow-2xl transition hover:scale-105 hover:bg-[#20bd5a]"
+      >
+        <MessageCircle className="h-5 w-5" />
+      </a>
+
       <button
         type="button"
         onClick={onBackToSchools}

@@ -22,6 +22,7 @@ import {
   TrendingUp,
   X,
   ArrowDown,
+  MessageCircle,
 } from 'lucide-react';
 import { MarketingCoursesSection } from './MarketingCoursesSection';
 import { BlogsPage } from './BlogsPage';
@@ -1372,6 +1373,17 @@ export const MarketingSchoolPage: React.FC<MarketingSchoolPageProps> = ({
         )}
       </AnimatePresence>
       {/* Floating Bottom-Right E26 Back Button */}
+      {/* Floating WhatsApp Icon Button above E26 Button */}
+      <a
+        href="https://wa.me/917337753124"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat on WhatsApp"
+        className="fixed bottom-16 right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white shadow-2xl transition hover:scale-105 hover:bg-[#20bd5a]"
+      >
+        <MessageCircle className="h-5 w-5" />
+      </a>
+
       <button
         type="button"
         onClick={onBackToSchools}

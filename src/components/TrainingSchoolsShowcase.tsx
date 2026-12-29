@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { AnimatePresence, MotionValue, motion, useInView, useScroll, useTransform } from 'framer-motion';
+import { DesignHeroCourseCards } from './DesignHeroCourseCards';
 import {
   ACADEMY_REGISTRATION_INFO,
   AcademyCourse,
@@ -539,24 +540,56 @@ const DESIGN_FAQS = [
       {school.theme === 'editorial-color' && (
         <div className="bg-white text-zinc-950">
           {/* Editorial Hero */}
-          <section className="mx-auto max-w-7xl px-6 pb-20 pt-14 sm:px-8 lg:px-12">
-            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-12">
-              <div className="w-full">
+          <section className="mx-auto max-w-[1240px] px-5 pb-16 pt-10 sm:px-8 lg:px-10 lg:pb-20 lg:pt-12">
+            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[42fr_58fr] lg:gap-8">
+              <div className="relative w-full">
+                {/* Subtle 4-point sparkle near top-right of left column */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className="pointer-events-none absolute right-2 top-8 hidden h-5 w-5 text-black lg:block"
+                  fill="currentColor"
+                >
+                  <path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z" />
+                </svg>
+
+                {/* Subtle curved arrow pointing toward the course cards */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 72 44"
+                  className="pointer-events-none absolute -right-4 top-1/2 hidden h-10 w-16 -translate-y-1/2 text-zinc-900 lg:block"
+                  fill="none"
+                >
+                  <path
+                    d="M4 38 C 16 14, 42 12, 64 20"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M56 12 L66 20.5 L54 26"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+
                 <span className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-4 py-1.5 text-xs font-semibold text-zinc-700">
                   <Sparkles className="h-3.5 w-3.5 text-[#FF1E56]" />
                   E26 Design School · Portfolio-First Studio
                 </span>
 
-                <h1 className="mt-6 font-heading text-5xl font-bold leading-[1.02] tracking-tight text-zinc-950 sm:text-6xl lg:text-7xl">
+                <h1 className="mt-6 font-heading text-5xl font-bold leading-[1.02] tracking-tight text-black sm:text-6xl lg:text-7xl">
                   Design <br />
-                  <span className="font-serif italic font-normal text-zinc-900">Your </span>
-                  <span className="inline-flex items-center rounded-2xl bg-[#FF3B00] px-3 py-0.5 text-white shadow-md">
+                  <span className="font-serif italic font-normal text-black">Your </span>
+                  <span className="inline-flex items-center rounded-2xl bg-[#FF1010] px-3 py-0.5 text-white shadow-md">
                     FUTURE
                   </span>{' '}
                   Career
                 </h1>
 
-                <p className="mt-6 text-base leading-relaxed text-zinc-600 sm:text-lg">
+                <p className="mt-6 text-base leading-relaxed text-[#666666] sm:text-lg">
                   {school.heroSub}
                 </p>
 
@@ -581,120 +614,15 @@ const DESIGN_FAQS = [
                 </div>
               </div>
 
-              {/* Creative Studio Official Track Matrix (50% width, 3D Flip Boxes) */}
-              <div className="relative flex w-full justify-center">
-                <div className="relative flex aspect-square w-full max-w-[460px] items-center overflow-hidden rounded-[2.25rem] border border-zinc-200 bg-gradient-to-br from-orange-500/10 via-violet-500/15 to-blue-500/15 p-4 sm:p-5">
-                  <div className="grid w-full grid-cols-2 grid-rows-2 gap-4">
-                    {school.courses.map((c, idx) => {
-                      const isFlipped = !!flippedTracks[c.id];
-                      const layouts = [
-                        [
-                          'col-start-1 row-start-1 w-full',
-                          'col-start-2 row-start-1 w-full',
-                          'col-span-2 row-start-2 justify-self-center w-[calc(50%-0.5rem)]',
-                        ],
-                        [
-                          'col-span-2 row-start-1 justify-self-center w-[calc(50%-0.5rem)]',
-                          'col-start-1 row-start-2 w-full',
-                          'col-start-2 row-start-2 w-full',
-                        ],
-                        [
-                          'col-start-1 row-span-2 self-center w-full',
-                          'col-start-2 row-start-1 w-full',
-                          'col-start-2 row-start-2 w-full',
-                        ],
-                      ];
-                      const slotPos = layouts[slotStep][idx];
-                      return (
-                        <motion.div
-                          key={c.id}
-                          layout
-                          transition={{
-                            layout: { type: 'spring', stiffness: 110, damping: 18 },
-                          }}
-                          whileHover={{ scale: 1.03 }}
-                          onClick={() =>
-                            setFlippedTracks((prev) => ({ ...prev, [c.id]: !prev[c.id] }))
-                          }
-                          className={`group relative aspect-square cursor-pointer ${slotPos}`}
-                          style={{ perspective: '1000px' }}
-                        >
-                          <div
-                            className="relative h-full w-full transition-transform duration-500"
-                            style={{
-                              transformStyle: 'preserve-3d',
-                              transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
-                            }}
-                          >
-                            {/* Front Face */}
-                            <div
-                              style={{
-                                backgroundColor: c.bannerColor,
-                                backfaceVisibility: 'hidden',
-                              }}
-                              className="absolute inset-0 flex flex-col justify-between rounded-2xl p-5 text-left text-white shadow-lg"
-                            >
-                              <div>
-                                <p className="font-mono text-[11px] uppercase opacity-80">
-                                  Track {c.code}
-                                </p>
-                                <p className="mt-2 font-heading text-lg font-bold leading-snug">
-                                  {c.title}
-                                </p>
-                              </div>
-                              <div>
-                                <p className="font-mono text-[11px] font-semibold text-white/90">
-                                  3M (2+1) · 6M (4+2)
-                                </p>
-                                <p className="mt-2 text-[10px] font-medium uppercase tracking-wider text-white/75">
-                                  Click to flip ↻
-                                </p>
-                              </div>
-                            </div>
-
-                            {/* Back Face (Image + View Course) */}
-                            <div
-                              style={{
-                                backfaceVisibility: 'hidden',
-                                transform: 'rotateY(180deg)',
-                              }}
-                              className="absolute inset-0 overflow-hidden rounded-2xl bg-zinc-900 text-white shadow-lg"
-                            >
-                              <img
-                                src={
-                                  c.title.toLowerCase().includes('graphic')
-                                    ? 'https://images.unsplash.com/photo-1626785774573-4b799315345d?auto=format&fit=crop&w=600&q=80'
-                                    : c.title.toLowerCase().includes('ui')
-                                    ? 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?auto=format&fit=crop&w=600&q=80'
-                                    : 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=600&q=80'
-                                }
-                                alt={c.title}
-                                className="h-full w-full object-cover opacity-90 transition duration-300 group-hover:scale-105"
-                              />
-                              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/20 p-4 flex flex-col justify-end">
-                                <p className="font-heading text-sm font-bold leading-tight">
-                                  {c.title}
-                                </p>
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setSelectedCourse(c);
-                                  }}
-                                  className="mt-2 inline-flex items-center gap-1 self-start rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-zinc-950 transition hover:bg-zinc-200"
-                                >
-                                  View Course
-                                  <ArrowRight className="h-3 w-3" />
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </motion.div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
+              {/* Creative Studio Official Track Matrix (Static 2-top + 1-bottom layout) */}
+              <DesignHeroCourseCards
+                courses={school.courses}
+                flippedTracks={flippedTracks}
+                onToggleFlip={(courseId) =>
+                  setFlippedTracks((prev) => ({ ...prev, [courseId]: !prev[courseId] }))
+                }
+                onSelectCourse={(course) => setSelectedCourse(course)}
+              />
             </div>
           </section>
 

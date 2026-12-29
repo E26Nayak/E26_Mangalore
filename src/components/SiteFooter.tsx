@@ -13,6 +13,8 @@ import { SERVICE_CATEGORIES } from '../data/servicesData';
 
 interface SiteFooterProps {
   onDarkActiveChange?: (isDark: boolean) => void;
+  light?: boolean;
+  indigo?: boolean;
 }
 
 const EXPLORE_LINKS = [
@@ -177,7 +179,7 @@ const AnalogTimezoneClock: React.FC<{
   );
 };
 
-export const SiteFooter: React.FC<SiteFooterProps> = ({ onDarkActiveChange }) => {
+export const SiteFooter: React.FC<SiteFooterProps> = ({ onDarkActiveChange, light = false, indigo = false }) => {
   const footerRef = useRef<HTMLElement>(null);
   const [quickEmail, setQuickEmail] = useState('');
   const [quickNote, setQuickNote] = useState('');
@@ -220,17 +222,39 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onDarkActiveChange }) =>
     <footer
       ref={footerRef}
       id="footer"
-      className="relative overflow-hidden border-t border-zinc-900 bg-black text-white"
+      className={`relative overflow-hidden border-t ${
+        light
+          ? 'border-zinc-200 bg-white text-zinc-950'
+          : indigo
+          ? 'border-indigo-950/60 bg-[#06031a] text-white'
+          : typeof window !== 'undefined' && window.location.hash.startsWith('#/careers/internship')
+          ? 'border-emerald-900/40 bg-[#041d15] text-white'
+          : 'border-zinc-900 bg-black text-white'
+      }`}
     >
       {/* Top Callout Strip */}
       <div className="mx-auto max-w-[1440px] px-6 pt-20 sm:px-10 lg:px-14">
-        <div className="flex flex-col justify-between gap-8 border-b border-zinc-900 pb-14 lg:flex-row lg:items-end">
+        <div
+          className={`flex flex-col justify-between gap-8 border-b pb-14 lg:flex-row lg:items-end ${
+            light ? 'border-zinc-200' : 'border-zinc-900'
+          }`}
+        >
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-950 px-3.5 py-1 font-mono text-[11px] uppercase tracking-widest text-green-400">
+            <div
+              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1 font-mono text-[11px] uppercase tracking-widest ${
+                light
+                  ? 'border-zinc-200 bg-zinc-50 text-green-600'
+                  : 'border-zinc-800 bg-zinc-950 text-green-400'
+              }`}
+            >
               <span className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
               MANGALURU · BANGALORE · DUBAI
             </div>
-            <h2 className="mt-5 font-heading text-3xl font-semibold leading-tight tracking-tight text-white sm:text-5xl">
+            <h2
+              className={`mt-5 font-heading text-3xl font-semibold leading-tight tracking-tight sm:text-5xl ${
+                light ? 'text-zinc-950' : 'text-white'
+              }`}
+            >
               Have a software, web, or AI idea? Let&apos;s ship it.
             </h2>
           </div>
@@ -267,16 +291,16 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onDarkActiveChange }) =>
                 E26
               </div>
               <div>
-                <p className="font-heading text-2xl font-bold tracking-tight text-white">
+                <p className={`font-heading text-2xl font-bold tracking-tight ${light ? 'text-zinc-950' : 'text-white'}`}>
                   E26<span className="text-green-500">.</span>
                 </p>
-                <p className="font-mono text-[11px] uppercase tracking-widest text-zinc-400">
+                <p className={`font-mono text-[11px] uppercase tracking-widest ${light ? 'text-zinc-600' : 'text-zinc-400'}`}>
                   Private Limited
                 </p>
               </div>
             </div>
 
-            <p className="max-w-sm text-[15px] leading-relaxed text-zinc-300">
+            <p className={`max-w-sm text-[15px] leading-relaxed ${light ? 'text-zinc-700' : 'text-zinc-300'}`}>
               E26 Media builds custom websites, business ERP/POS software, mobile apps, AI automation, and digital growth engines across India, UAE &amp; worldwide.
             </p>
 
@@ -336,7 +360,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onDarkActiveChange }) =>
 
           {/* Column 2: Explore */}
           <div>
-            <p className="font-mono text-[13px] font-semibold uppercase tracking-widest text-zinc-400">
+            <p className={`font-mono text-[13px] font-semibold uppercase tracking-widest ${light ? 'text-zinc-600' : 'text-zinc-400'}`}>
               Explore
             </p>
             <ul className="mt-5 space-y-3.5 text-base">
@@ -344,7 +368,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onDarkActiveChange }) =>
                 <li key={item.href}>
                   <a
                     href={item.href}
-                    className="text-zinc-300 transition-colors hover:text-green-400"
+                    className={`transition-colors hover:text-green-600 ${light ? 'text-zinc-900' : 'text-zinc-300'}`}
                   >
                     {item.label}
                   </a>
@@ -355,7 +379,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onDarkActiveChange }) =>
 
           {/* Column 3: Capabilities */}
           <div>
-            <p className="font-mono text-[13px] font-semibold uppercase tracking-widest text-zinc-400">
+            <p className={`font-mono text-[13px] font-semibold uppercase tracking-widest ${light ? 'text-zinc-600' : 'text-zinc-400'}`}>
               Capabilities
             </p>
             <ul className="mt-5 space-y-3.5 text-base">
@@ -363,7 +387,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onDarkActiveChange }) =>
                 <li key={cap.id}>
                   <a
                     href={`#/services/${cap.slug}`}
-                    className="text-zinc-300 transition-colors hover:text-green-400"
+                    className={`transition-colors hover:text-green-600 ${light ? 'text-zinc-900' : 'text-zinc-300'}`}
                   >
                     {cap.title}
                   </a>
@@ -374,14 +398,14 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onDarkActiveChange }) =>
 
           {/* Column 4: Direct Contact & Offices */}
           <div className="space-y-5">
-            <p className="font-mono text-[13px] font-semibold uppercase tracking-widest text-zinc-400">
+            <p className={`font-mono text-[13px] font-semibold uppercase tracking-widest ${light ? 'text-zinc-600' : 'text-zinc-400'}`}>
               Direct Desk
             </p>
 
-            <div className="space-y-4 text-base text-zinc-300">
+            <div className={`space-y-4 text-base ${light ? 'text-zinc-900' : 'text-zinc-300'}`}>
               <a
                 href="mailto:hr@e26media.com"
-                className="flex items-center gap-3 transition-colors hover:text-green-400"
+                className="flex items-center gap-3 transition-colors hover:text-green-600"
               >
                 <Mail className="h-5 w-5 shrink-0 text-green-500" />
                 <span>hr@e26media.com</span>
@@ -389,13 +413,13 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onDarkActiveChange }) =>
 
               <a
                 href="tel:+918495901407"
-                className="flex items-center gap-3 transition-colors hover:text-green-400"
+                className="flex items-center gap-3 transition-colors hover:text-green-600"
               >
                 <Phone className="h-5 w-5 shrink-0 text-green-500" />
                 <span>+91 84959 01407 · +91 73377 53124</span>
               </a>
 
-              <div className="flex items-start gap-3 text-sm leading-relaxed text-zinc-400">
+              <div className={`flex items-start gap-3 text-sm leading-relaxed ${light ? 'text-zinc-700' : 'text-zinc-400'}`}>
                 <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-green-500" />
                 <span>
                   5th Floor, Shalimar Complex, Kanakanady, Mangaluru, Karnataka 575002
@@ -457,8 +481,8 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onDarkActiveChange }) =>
 
         {/* Oversized Subtle Brand Wordmark */}
         <div className="select-none overflow-hidden border-t border-zinc-900/90 pt-8 text-center">
-          <p className="font-heading text-[clamp(2.2rem,9vw,7.5rem)] font-bold leading-[0.88] tracking-tighter text-zinc-900">
-            E26 Pvt Ltd<span className="text-green-950">.</span>
+          <p className="font-heading text-[clamp(2.2rem,9vw,7.5rem)] font-bold leading-[0.88] tracking-tighter text-white/15">
+            E26 Pvt Ltd<span className="text-emerald-400/50">.</span>
           </p>
         </div>
 

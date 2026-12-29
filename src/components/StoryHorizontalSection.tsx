@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, Sparkles, Users } from 'lucide-react';
@@ -175,7 +176,7 @@ export const StoryHorizontalSection: React.FC = () => {
                 <img
                   src="/images/office-beginning.jpg"
                   alt="E26 Small Office with Two Workstations"
-                  className="max-h-[42vh] w-auto rounded-3xl object-contain shadow-xl"
+                  className="max-h-[42vh] w-auto object-contain mix-blend-multiply"
                 />
               </div>
             </div>
@@ -218,7 +219,7 @@ export const StoryHorizontalSection: React.FC = () => {
                 <img
                   src="/images/founders.jpg"
                   alt="E26 Two Founders. One Shared Vision."
-                  className="max-h-[42vh] w-auto rounded-3xl object-contain shadow-xl"
+                  className="max-h-[42vh] w-auto object-contain mix-blend-multiply"
                 />
               </div>
             </div>
@@ -261,7 +262,7 @@ export const StoryHorizontalSection: React.FC = () => {
                 <img
                   src="/images/office-growth.jpg"
                   alt="E26 Growth from 250 sq. ft. to 2,000 sq. ft."
-                  className="max-h-[42vh] w-auto rounded-3xl object-contain shadow-xl"
+                  className="max-h-[42vh] w-auto object-contain mix-blend-multiply"
                 />
               </div>
             </div>
@@ -303,7 +304,7 @@ export const StoryHorizontalSection: React.FC = () => {
                 <img
                   src="/images/global-presence.jpg"
                   alt="E26 Global Presence - 6+ Countries Reached from Mangaluru"
-                  className="max-h-[42vh] w-auto rounded-3xl object-contain shadow-xl"
+                  className="max-h-[42vh] w-auto object-contain mix-blend-multiply"
                 />
               </div>
             </div>
@@ -341,12 +342,14 @@ export const StoryHorizontalSection: React.FC = () => {
             </div>
 
             <div className="my-auto flex items-center justify-center py-4">
-              <div className="e26-story-diagram flex items-center justify-center">
-                <img
-                  src="/images/why-e26.jpg"
-                  alt="Why E26 - Software, Cybersecurity, AI & Cloud Innovation"
-                  className="max-h-[42vh] w-auto rounded-3xl object-contain shadow-xl"
-                />
+              <div className="e26-story-diagram relative flex items-center justify-center">
+                <div className="relative flex items-center justify-center">
+                  <img
+                    src="/images/why-e26.jpg"
+                    alt="Why E26 - Software, Cybersecurity, AI & Cloud Innovation"
+                    className="max-h-[42vh] w-auto object-contain mix-blend-multiply"
+                  />
+                </div>
               </div>
             </div>
 
@@ -510,7 +513,7 @@ export const StoryHorizontalSection: React.FC = () => {
                 <img
                   src="/images/our-people.jpg"
                   alt="E26 Our People - Development, Design, Marketing, Cybersecurity & Innovation"
-                  className="max-h-[42vh] w-auto rounded-3xl object-contain shadow-xl"
+                  className="max-h-[42vh] w-auto object-contain mix-blend-multiply"
                 />
               </div>
             </div>
@@ -548,12 +551,48 @@ export const StoryHorizontalSection: React.FC = () => {
             </div>
 
             <div className="my-auto flex items-center justify-center py-4">
-              <div className="e26-story-diagram flex items-center justify-center">
-                <img
-                  src="/images/mangaluru-hub.jpg"
-                  alt="Mangaluru Tech Hub - Built in Mangaluru, Thinking Beyond Boundaries"
-                  className="max-h-[42vh] w-auto rounded-3xl object-contain shadow-xl"
-                />
+              <div className="e26-story-diagram relative flex items-center justify-center">
+                <div className="relative flex h-[46vh] w-[46vh] max-w-[420px] items-center justify-center sm:h-[50vh] sm:w-[50vh] sm:max-w-[480px]">
+                  {/* Frameless Floating Globe */}
+                  <motion.img
+                    src="/images/mangaluru-hub.jpg"
+                    alt="E26 Global Client Presence — India, Dubai, Qatar, Bahrain, Saudi Arabia, Australia"
+                    animate={{ y: [0, -10, 0], scale: [1, 1.03, 1], rotate: [0, 2.5, 0, -2.5, 0] }}
+                    transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+                    style={{
+                      maskImage: 'radial-gradient(circle, black 52%, transparent 70%)',
+                      WebkitMaskImage: 'radial-gradient(circle, black 52%, transparent 70%)',
+                    }}
+                    className="h-full w-full object-cover mix-blend-multiply"
+                  />
+
+                  {/* Highlighted Client Region Pins */}
+                  {[
+                    { name: 'India', pos: 'bottom-[46%] left-[55%]', delay: 0, reverse: false },
+                    { name: 'Dubai', pos: 'top-[44%] left-[45%]', delay: 0.15, reverse: false },
+                    { name: 'Qatar', pos: 'top-[37%] left-[42%]', delay: 0.3, reverse: false },
+                    { name: 'Bahrain', pos: 'top-[40%] right-[59%]', delay: 0.45, reverse: true },
+                    { name: 'Saudi Arabia', pos: 'top-[48%] right-[61%]', delay: 0.6, reverse: true },
+                    { name: 'Australia', pos: 'bottom-[28%] right-[9%]', delay: 0.75, reverse: false },
+                  ].map((loc) => (
+                    <motion.div
+                      key={loc.name}
+                      animate={{ y: [0, -4, 0] }}
+                      transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut', delay: loc.delay }}
+                      className={`absolute ${loc.pos} flex items-center gap-1.5 ${
+                        loc.reverse ? 'flex-row-reverse' : ''
+                      }`}
+                    >
+                      <span className="relative flex h-2.5 w-2.5">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-600 ring-2 ring-white" />
+                      </span>
+                      <span className="rounded-full bg-white/90 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wide text-zinc-900 shadow-sm backdrop-blur-sm">
+                        {loc.name}
+                      </span>
+                    </motion.div>
+                  ))}
+                </div>
               </div>
             </div>
 
