@@ -131,7 +131,7 @@ export const StoryHorizontalSection: React.FC = () => {
   }, []);
 
   const openContact = () => {
-    window.location.hash = '#/contact';
+    window.location.assign('/contact');
     window.scrollTo(0, 0);
     requestAnimationFrame(() => {
       window.scrollTo(0, 0);

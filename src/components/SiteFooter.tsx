@@ -18,13 +18,13 @@ interface SiteFooterProps {
 }
 
 const EXPLORE_LINKS = [
-  { label: 'Milestones', href: '#milestones' },
-  { label: 'Our Story', href: '#our-story' },
-  { label: 'Brands & Systems', href: '#brands-work' },
-  { label: 'Featured Builds', href: '#featured-work' },
-  { label: 'Services Directory', href: '#/services' },
-  { label: 'Careers & Training', href: '#/careers' },
-  { label: 'Global Hubs', href: '#locations' },
+  { label: 'Milestones', href: '/#milestones' },
+  { label: 'Our Story', href: '/#our-story' },
+  { label: 'Brands & Systems', href: '/#brands-work' },
+  { label: 'Featured Builds', href: '/#featured-work' },
+  { label: 'Services Directory', href: '/services' },
+  { label: 'Careers & Training', href: '/careers' },
+  { label: 'Global Hubs', href: '/#locations' },
 ];
 
 const SOCIAL_LINKS = [
@@ -227,7 +227,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onDarkActiveChange, ligh
           ? 'border-zinc-200 bg-white text-zinc-950'
           : indigo
           ? 'border-indigo-950/60 bg-[#06031a] text-white'
-          : typeof window !== 'undefined' && window.location.hash.startsWith('#/careers/internship')
+          : typeof window !== 'undefined' && window.location.pathname.startsWith('/careers/internship')
           ? 'border-emerald-900/40 bg-[#041d15] text-white'
           : 'border-zinc-900 bg-black text-white'
       }`}
@@ -386,7 +386,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onDarkActiveChange, ligh
               {SERVICE_CATEGORIES.map((cap) => (
                 <li key={cap.id}>
                   <a
-                    href={`#/services/${cap.slug}`}
+                    href={`/services/${cap.slug}`}
                     className={`transition-colors hover:text-green-600 ${light ? 'text-zinc-900' : 'text-zinc-300'}`}
                   >
                     {cap.title}

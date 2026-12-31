@@ -114,7 +114,7 @@ export const CareersPage: React.FC<CareersPageProps> = ({
       metric: '10 Tracks · Cybersecurity 3+3',
       cta: 'Jump to Internships',
       action: () =>
-        { window.location.hash = '#/careers/internship'; window.scrollTo({ top: 0, behavior: 'smooth' }); },
+        { window.location.assign('/careers/internship'); window.scrollTo({ top: 0, behavior: 'smooth' }); },
     },
     {
       step: '03 · Hiring',
@@ -294,7 +294,7 @@ export const CareersPage: React.FC<CareersPageProps> = ({
       return;
     }
     if (id === 'internship') {
-      window.location.hash = '#/careers/internship';
+      window.location.assign('/careers/internship');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -526,7 +526,7 @@ export const CareersPage: React.FC<CareersPageProps> = ({
                         </div>
                         <button
                           onClick={() => {
-                            window.location.hash = '#/careers/internship';
+                            window.location.assign('/careers/internship');
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                           }}
                           className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:opacity-95"

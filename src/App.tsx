@@ -27,16 +27,24 @@ import { InternshipPage } from './components/InternshipPage';
 import { AboutPage } from './components/AboutPage';
 import { HiringPage } from './components/HiringPage';
 import { PosterPopup } from './components/PosterPopup';
+import { RECOVERY_ROUTES } from './data/recoveryRoutes';
+import { RecoveredServicePage } from './components/RecoveredServicePage';
+import { applySeo, getPage, normalizePath } from './seo';
+import { currentRoute, migrateLegacyHash, pushRoute } from './routing';
 
 interface AppRoute {
-  view: 'home' | 'services' | 'careers' | 'training' | 'hiring' | 'contact' | 'blogs' | 'success-story' | 'about' | 'our-work';
+  view: 'recovered-service' | 'not-found' | 'home' | 'services' | 'careers' | 'training' | 'hiring' | 'contact' | 'blogs' | 'success-story' | 'about' | 'our-work';
   slug: string | null;
   school?: SchoolId | null;
   careersFocus?: 'internship' | 'hiring' | null;
   contactService?: string;
 }
 
-const parseHashRoute = (hash: string): AppRoute => {
+const parsePathRoute = (path: string): AppRoute => {
+  if (!getPage(path)) return { view: 'not-found', slug: null };
+  const normalized = normalizePath(path);
+  if (RECOVERY_ROUTES.some(r => r.path === normalized)) return { view: 'recovered-service', slug: normalized };
+  const hash = '#' + normalized;
   if (hash === '#/our-work' || hash === '#/our-work/') {
     return { view: 'our-work', slug: null };
   }
@@ -80,9 +88,9 @@ const parseHashRoute = (hash: string): AppRoute => {
   return { view: 'home', slug: null };
 };
 
-export function App() {
+export function App({ initialPath }: { initialPath?: string } = {}) {
   const [route, setRoute] = useState<AppRoute>(() =>
-    parseHashRoute(window.location.hash)
+    parsePathRoute(initialPath ?? currentRoute())
   );
   const [isFullscreenReel, setIsFullscreenReel] = useState(false);
   const [isReadySectionActive, setIsReadySectionActive] = useState(false);
@@ -93,7 +101,6 @@ export function App() {
   const [isFooterDarkActive, setIsFooterDarkActive] = useState(false);
   const [selectedStudy, setSelectedStudy] = useState<CaseStudy | null>(null);
 
-  const skipHashScrollRef = React.useRef(false);
 
   const resetDarkFlags = () => {
     setIsFullscreenReel(false);
@@ -105,57 +112,33 @@ export function App() {
   };
 
   useEffect(() => {
-    const onHashChange = () => {
-      const hash = window.location.hash;
-      const next = parseHashRoute(hash);
+    const sync = () => {
+      migrateLegacyHash();
+      const next = parsePathRoute(currentRoute());
       setRoute(next);
-
-      if (skipHashScrollRef.current) {
-        skipHashScrollRef.current = false;
-        return;
-      }
-
-      if (next.view === 'services') {
-        resetDarkFlags();
-        if (next.slug) {
-          window.setTimeout(() => {
-            document
-              .getElementById('valued-services')
-              ?.scrollIntoView({ behavior: 'smooth' });
-          }, 90);
-        } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-        return;
-      }
-
-      if (next.view === 'careers' || next.view === 'training') {
-        resetDarkFlags();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        return;
-      }
-
-      if (next.view === 'home' && hash && !hash.startsWith('#/')) {
-        const targetId = hash.slice(1);
-        window.setTimeout(() => {
-          document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
-        }, 80);
+      resetDarkFlags();
+      if (window.location.hash && !window.location.hash.startsWith('#/')) {
+        window.setTimeout(() => document.getElementById(window.location.hash.slice(1))?.scrollIntoView(), 90);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
       }
     };
-
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('popstate', sync);
+    window.addEventListener('hashchange', sync);
+    return () => {
+      window.removeEventListener('popstate', sync);
+      window.removeEventListener('hashchange', sync);
+    };
   }, []);
+
+  useEffect(() => { applySeo(currentRoute()); }, [route]);
 
   const navigateToServices = (
     slug: string | null,
     scrollMode?: 'top' | 'directory'
   ) => {
-    const targetHash = slug ? `#/services/${slug}` : '#/services';
-    if (window.location.hash !== targetHash) {
-      skipHashScrollRef.current = true;
-      window.location.hash = targetHash;
-    }
+    const targetPath = slug ? `/services/${slug}` : '/services';
+    pushRoute(targetPath);
     setRoute({ view: 'services', slug });
     resetDarkFlags();
 
@@ -171,43 +154,32 @@ export function App() {
   };
 
   const navigateToCareers = (focus?: 'internship' | 'hiring' | null) => {
-    const targetHash = focus ? `#/careers/${focus}` : '#/careers';
-    if (window.location.hash !== targetHash) {
-      skipHashScrollRef.current = true;
-      window.location.hash = targetHash;
-    }
-    setRoute({ view: 'careers', slug: null, careersFocus: focus ?? null });
+    const targetPath = focus ? `/careers/${focus}` : '/careers';
+    pushRoute(targetPath);
+    setRoute(focus === 'hiring' ? { view: 'hiring', slug: null } : { view: 'careers', slug: null, careersFocus: focus ?? null });
     resetDarkFlags();
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
 
   const navigateToHiring = () => {
-    const targetHash = '#/careers/hiring';
-    if (window.location.hash !== targetHash) {
-      skipHashScrollRef.current = true;
-      window.location.hash = targetHash;
-    }
+    const targetPath = '/careers/hiring';
+    pushRoute(targetPath);
     setRoute({ view: 'hiring', slug: null });
     resetDarkFlags();
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
 
   const navigateToTraining = (school?: SchoolId | null) => {
-    const targetHash = school ? `#/careers/training/${school}` : '#/careers/training';
-    if (window.location.hash !== targetHash) {
-      skipHashScrollRef.current = true;
-      window.location.hash = targetHash;
-    }
+    const targetPath = school ? `/careers/training/${school}` : '/careers/training';
+    pushRoute(targetPath);
     setRoute({ view: 'training', slug: null, school: school ?? null });
     resetDarkFlags();
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
 
   const navigateHomeAndScroll = (sectionId?: string) => {
-    const targetHash = sectionId ? `#${sectionId}` : '#hero';
-    if (window.location.hash !== targetHash) {
-      window.location.hash = targetHash;
-    }
+    const targetPath = sectionId ? `/#${sectionId}` : '/#hero';
+    pushRoute(targetPath);
     setRoute({ view: 'home', slug: null });
 
     if (sectionId) {
@@ -238,25 +210,25 @@ export function App() {
       return;
     }
     if (key === 'our-work') {
-      window.location.hash = '#/our-work';
+      pushRoute('/our-work');
       setRoute({ view: 'our-work', slug: null });
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (key === 'about') {
-      window.location.hash = '#/about';
+      pushRoute('/about');
       setRoute({ view: 'about', slug: null });
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (key === 'contacts' || key === 'start-a-build') {
-      window.location.hash = '#/contact';
+      pushRoute('/contact');
       setRoute({ view: 'contact', slug: null });
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (key === 'blogs') {
-      window.location.hash = '#/blogs';
+      pushRoute('/blogs');
       setRoute({ view: 'blogs', slug: null });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -305,16 +277,17 @@ export function App() {
         />
       )}
 
-      {route.view === 'training' ? (
+      {route.view === 'recovered-service' && route.slug ? (
+        <RecoveredServicePage path={route.slug} />
+      ) : route.view === 'not-found' ? (
+        <main className="mx-auto max-w-3xl px-6 py-32"><h1 className="text-4xl font-bold">Page not found</h1><p className="mt-4">This page may have moved or is no longer available.</p><a className="mt-6 inline-block underline" href="/">Return to the homepage</a></main>
+      ) : route.view === 'training' ? (
         <main>
           <TrainingPage
             initialSchool={route.school ?? null}
             onSelectSchoolRoute={(school) => {
-              const targetHash = school ? `#/careers/training/${school}` : '#/careers/training';
-              if (window.location.hash !== targetHash) {
-                skipHashScrollRef.current = true;
-                window.location.hash = targetHash;
-              }
+              const targetPath = school ? `/careers/training/${school}` : '/careers/training';
+              pushRoute(targetPath);
               setRoute({ view: 'training', slug: null, school });
             }}
             onBackToCareers={() => navigateToCareers(null)}
@@ -324,7 +297,7 @@ export function App() {
       ) : route.view === 'careers' && route.careersFocus === 'internship' ? (
         <InternshipPage
           onBackToCareers={() => {
-            window.location.hash = '#/careers';
+            pushRoute('/careers');
             setRoute({ view: 'careers', slug: null, careersFocus: null });
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
@@ -335,7 +308,7 @@ export function App() {
             onBackToCareers={() => navigateToCareers(null)}
             onOpenTraining={() => navigateToTraining(null)}
             onOpenContact={() => {
-              window.location.hash = '#/contact';
+              pushRoute('/contact');
               setRoute({ view: 'contact', slug: null });
               resetDarkFlags();
               window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -362,7 +335,7 @@ export function App() {
           <AboutPage
             onBackHome={() => navigateHomeAndScroll()}
             onNavigateContact={() => {
-              window.location.hash = '#/contact';
+              pushRoute('/contact');
               setRoute({ view: 'contact', slug: null });
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
@@ -385,7 +358,7 @@ export function App() {
             onBackHome={() => navigateHomeAndScroll()}
             onSelectCaseStudy={(study) => setSelectedStudy(study)}
             onOpenContact={(service) => {
-              window.location.hash = '#/contact';
+              pushRoute('/contact');
               setRoute({ view: 'contact', slug: null, contactService: service });
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}

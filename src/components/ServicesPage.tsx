@@ -1,3 +1,4 @@
+import { RECOVERY_ROUTES } from '../data/recoveryRoutes';
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform, useSpring } from 'framer-motion';
 import {
@@ -575,6 +576,13 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
           <h2 className="font-heading text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl">
             Services We Provide
           </h2>
+          {RECOVERY_ROUTES.some(r => r.category.slug === selectedService.id) && (
+            <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              {RECOVERY_ROUTES.filter(r => r.category.slug === selectedService.id).map(r => (
+                <li key={r.path}><a href={r.path} className="font-medium underline decoration-zinc-300 underline-offset-4 hover:text-green-700">{r.service.title}</a></li>
+              ))}
+            </ul>
+          )}
           <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {selectedService.subServices.map((sub, idx) => (
               <motion.div
