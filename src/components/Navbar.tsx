@@ -91,6 +91,13 @@ export const Navbar: React.FC<NavbarProps> = ({
     onAction?.(key);
   };
 
+  const linkFor = (key: string) => key === "home" ? "/" : key === "contacts" || key === "start-a-build" ? "/contact" : "/" + key;
+  const navigateLink = (event: React.MouseEvent<HTMLAnchorElement>, key: string) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !onAction) return;
+    event.preventDefault();
+    handleNavClick(key);
+  };
+
   const isServicesActive =
     effectiveActiveKey === 'services' || effectiveActiveKey.startsWith('service:');
   const isHidden = hidden || (scrollingDown && !mobileOpen);
@@ -111,11 +118,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-12">
           {/* Brand Logo */}
           <a
-            href="#hero"
-            onClick={(e) => {
-              e.preventDefault();
-              handleNavClick('home');
-            }}
+            href="/"
+            onClick={(e) => navigateLink(e, 'home')}
             className="group flex items-center gap-2.5"
           >
             <div
@@ -149,10 +153,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                   ? isServicesActive
                   : effectiveActiveKey === item.key;
               return (
-                <button
+                <a
                   key={item.key}
-                  type="button"
-                  onClick={() => handleNavClick(item.key)}
+                  href={linkFor(item.key)}
+                  onClick={(e) => navigateLink(e, item.key)}
                   className={`text-sm font-medium transition-colors ${
                     active
                       ? 'text-green-500 font-semibold'
@@ -162,7 +166,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }`}
                 >
                   {item.label}
-                </button>
+                </a>
               );
             })}
 
@@ -213,11 +217,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }`}
                   >
                     {OTHERS_SUBMENU.map((sub) => (
-                      <button
+                      <a
                         key={sub.key}
-                        type="button"
+                        href={linkFor(sub.key)}
                         role="menuitem"
-                        onClick={() => handleNavClick(sub.key)}
+                        onClick={(e) => navigateLink(e, sub.key)}
                         className={`flex w-full flex-col rounded-xl px-3.5 py-2.5 text-left transition-colors ${
                           dark ? 'hover:bg-zinc-900' : 'hover:bg-zinc-50'
                         }`}
@@ -231,7 +235,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           <ArrowUpRight className="h-3.5 w-3.5 text-green-500" />
                         </span>
                         <span className="mt-0.5 text-xs text-zinc-500">{sub.desc}</span>
-                      </button>
+                      </a>
                     ))}
                   </motion.div>
                 )}
@@ -241,9 +245,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Right Unique CTA Button & Mobile Menu Toggle */}
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => handleNavClick('start-a-build')}
+            <a
+              href={linkFor('start-a-build')}
+              onClick={(e) => navigateLink(e, 'start-a-build')}
               className={`hidden sm:inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold transition-all ${
                 dark
                   ? 'bg-white text-zinc-950 hover:bg-green-400'
@@ -253,7 +257,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <Rocket className={`h-4 w-4 ${dark ? 'text-green-600' : 'text-green-400'}`} />
               Start a Build
               <ArrowUpRight className="h-4 w-4" />
-            </button>
+            </a>
 
             <button
               type="button"
@@ -284,15 +288,15 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <div className="flex flex-col gap-2.5 overflow-y-auto">
               {PRIMARY_LINKS.map((item, idx) => (
-                <button
+                <a
                   key={item.key}
-                  type="button"
-                  onClick={() => handleNavClick(item.key)}
+                  href={linkFor(item.key)}
+                  onClick={(e) => navigateLink(e, item.key)}
                   className="flex items-baseline justify-between border-b border-zinc-800/80 pb-2.5 text-left font-heading text-lg font-semibold tracking-tight hover:text-green-400"
                 >
                   <span>{item.label}</span>
                   <span className="font-mono text-[11px] text-zinc-500">0{idx + 1}</span>
-                </button>
+                </a>
               ))}
 
               {/* Others Accordion on Mobile */}
@@ -313,15 +317,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {mobileOthersOpen && (
                   <div className="mt-2 flex flex-col gap-1.5 pl-2">
                     {OTHERS_SUBMENU.map((sub) => (
-                      <button
+                      <a
                         key={sub.key}
-                        type="button"
-                        onClick={() => handleNavClick(sub.key)}
+                        href={linkFor(sub.key)}
+                        onClick={(e) => navigateLink(e, sub.key)}
                         className="flex items-center justify-between rounded-lg bg-zinc-900 px-3 py-2 text-left text-sm font-medium text-zinc-200 hover:text-green-400"
                       >
                         <span>{sub.label}</span>
                         <ArrowUpRight className="h-3.5 w-3.5 text-green-400" />
-                      </button>
+                      </a>
                     ))}
                   </div>
                 )}
@@ -329,14 +333,14 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             <div className="space-y-2.5 pt-4">
-              <button
-                type="button"
-                onClick={() => handleNavClick('start-a-build')}
+              <a
+                href={linkFor('start-a-build')}
+                onClick={(e) => navigateLink(e, 'start-a-build')}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 py-2.5 text-center text-sm font-semibold text-white"
               >
                 <Rocket className="h-4 w-4" />
                 Start a Build
-              </button>
+              </a>
               <p className="text-center font-mono text-[11px] text-zinc-500">
                 Mangalore &amp; Bangalore · +91 8495901407
               </p>

@@ -266,7 +266,7 @@ export const MarketingSchoolPage: React.FC<MarketingSchoolPageProps> = ({
     setActiveNav(key);
     setMobileMenuOpen(false);
     if (key === 'blog') {
-      window.location.hash = '#/blogs';
+      window.location.assign('/blogs');
       return;
     }
     if (key === 'course') {

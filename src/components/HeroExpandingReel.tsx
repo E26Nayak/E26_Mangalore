@@ -178,9 +178,9 @@ export const HeroExpandingReel: React.FC<HeroExpandingReelProps> = ({
               className="flex w-full items-start justify-center md:justify-start md:pl-16 lg:pl-24"
             >
               <div className="inline-flex items-start">
-                <h1 className="font-heading text-[clamp(2.9rem,9.5vw,7.5rem)] font-medium leading-[0.9] tracking-[-0.04em] text-zinc-950">
+                <span className="font-heading text-[clamp(2.9rem,9.5vw,7.5rem)] font-medium leading-[0.9] tracking-[-0.04em] text-zinc-950">
                   Code
-                </h1>
+                </span>
                 <span className="ml-2 mt-2 h-3.5 w-3.5 rounded-[4px] bg-green-500 sm:h-4 sm:w-4" />
               </div>
             </motion.div>
@@ -234,9 +234,9 @@ export const HeroExpandingReel: React.FC<HeroExpandingReelProps> = ({
           >
             <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-5 pb-5 sm:flex-row sm:items-end sm:px-8 lg:px-12">
               <div className="max-w-sm">
-                <p className="mb-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-green-700">
-                  ⚡ E26 Private Limited
-                </p>
+                <h1 className="mb-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-green-700">
+                  E26 Media — Web, Software &amp; AI Engineering
+                </h1>
                 <p className="text-xs leading-relaxed text-zinc-600 sm:text-sm">
                   Software that scales. Interfaces that convert. An engineering &amp; growth team built for real business ROI.
                 </p>

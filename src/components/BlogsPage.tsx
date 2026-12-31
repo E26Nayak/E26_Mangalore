@@ -164,7 +164,7 @@ interface BlogsPageProps {
 export const BlogsPage: React.FC<BlogsPageProps> = ({ initialCategory }) => {
   const [selectedCategory, setSelectedCategory] = useState<BlogCategory>(() => {
     if (initialCategory) return initialCategory;
-    if (window.location.hash.includes('category=tech')) return 'Tech';
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('category') === 'tech') return 'Tech';
     return 'All';
   });
   const [activePost, setActivePost] = useState<BlogPost | null>(null);

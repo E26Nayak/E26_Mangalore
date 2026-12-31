@@ -231,7 +231,7 @@ export const TechSchoolPage: React.FC<TechSchoolPageProps> = ({
     setActiveNav(key);
     setMobileMenuOpen(false);
     if (key === 'blogs') {
-      window.location.hash = '#/blogs';
+      window.location.assign('/blogs');
       return;
     }
     setShowTechBlogs(false);

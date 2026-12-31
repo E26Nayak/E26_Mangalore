@@ -260,7 +260,7 @@ export const TrainingNavbar: React.FC<TrainingNavbarProps> = ({
             <button
               type="button"
               onClick={() => {
-                window.location.hash = '#/success-story';
+                window.location.assign('/success-story');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               className={navLinkClass(activeSection === 'success-story' && !activeSchool)}
@@ -271,7 +271,7 @@ export const TrainingNavbar: React.FC<TrainingNavbarProps> = ({
             <button
               type="button"
               onClick={() => {
-                window.location.hash = '#/blogs';
+                window.location.assign('/blogs');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               className={navLinkClass(activeSection === 'blogs' && !activeSchool)}
